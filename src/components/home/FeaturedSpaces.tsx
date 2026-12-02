@@ -7,8 +7,9 @@ import type { Space } from "@/types";
 import { SpaceCard } from "@/components/common/SpaceCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/home/SectionHeader";
+import { SpaceCardSkeleton } from "@/components/ui/Skeleton";
 
-export function FeaturedSpaces({ spaces }: { spaces: Space[] }) {
+export function FeaturedSpaces({ spaces, loading = false }: { spaces: Space[]; loading?: boolean }) {
   const featured = spaces.slice(0, 8);
 
   return (
@@ -20,7 +21,19 @@ export function FeaturedSpaces({ spaces }: { spaces: Space[] }) {
         action={featured.length > 0 ? { href: "/spaces", label: "See all spaces" } : undefined}
       />
 
-      {featured.length === 0 ? (
+      {loading && featured.length === 0 ? (
+        // The page renders before the listings arrive: hold their place.
+        <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+          <li className="sr-only" role="status">
+            Loading spaces
+          </li>
+          {[0, 1, 2, 3].map((n) => (
+            <li key={n} aria-hidden="true">
+              <SpaceCardSkeleton />
+            </li>
+          ))}
+        </ul>
+      ) : featured.length === 0 ? (
         // No published spaces yet: say so plainly and offer the two useful next steps.
         <div className="mt-8 grid gap-6 rounded-xl border border-line bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="max-w-xl">
