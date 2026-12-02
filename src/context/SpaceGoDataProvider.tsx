@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useAuth } from "@/context/AuthContext";
 
 const HYDRATION_TIMEOUT_MS = 8000;
+
+// Pages that read no workspace data: they render straight away (and so are in
+// the first HTML for visitors and search engines) while the data loads.
+const PAGES_WITHOUT_DATA = new Set(["/about", "/contact", "/privacy", "/terms"]);
 
 /**
  * Loads the data the signed-in viewer may see (public spaces for everyone,
@@ -18,6 +23,7 @@ export function SpaceGoDataProvider({ children }: { children: React.ReactNode })
   const { user, isLoading } = useAuth();
   const remote = SpaceGoStore.isRemoteEnabled();
   const [ready, setReady] = useState(!remote);
+  const pathname = usePathname();
 
   const viewerId = user?.id ?? null;
   const viewerRole = user?.role ?? null;
@@ -53,7 +59,7 @@ export function SpaceGoDataProvider({ children }: { children: React.ReactNode })
     };
   }, [remote, isLoading, viewerId, viewerRole]);
 
-  if (!ready) {
+  if (!ready && !PAGES_WITHOUT_DATA.has(pathname ?? "")) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
         <div className="text-center">
