@@ -29,6 +29,12 @@ their spaces, and admins review listings before they go live.
 - **Guests** (`/dashboard`): bookings, saved spaces, enquiries, profile.
 - **Admins** (`/admin`): listing review, verification checks, reports,
   bookings, users, activation requests and demand insights.
+- **Book with AI** (`/ai`, MCP server at `/mcp`): Claude, ChatGPT and other
+  MCP clients can search listings, check a time against opening hours and
+  confirmed bookings, get the exact price, and hand the guest a link that
+  opens the booking panel filled in. The tools are read-only and need no
+  sign-in; the guest sends the booking on the website. Code in `src/lib/mcp/`;
+  check a deployment with `node tooling/mcp-smoke.mjs https://<site>/mcp`.
 - **Property activation** (`/activation`): owners of idle space ask SpaceGo to
   help turn it into a bookable workspace.
 

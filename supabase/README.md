@@ -53,6 +53,7 @@ then production, each as one transaction:
 | `20261206_spacego_whole_venue_pricing.sql` | Halls and event venues priced per booking | 26 Nov | 26 Nov |
 | `20261207_spacego_security_hardening.sql` | Closes the unused older tables to the API; fixed `search_path` for the role-guard function | **not yet** | **not yet** |
 | `20261208_spacego_rate_limits.sql` | Rate limits on enquiries, search logging, booking requests and property requests | **not yet** | **not yet** |
+| `20261209_spacego_space_busy_slots.sql` | Public read-only calendar of confirmed booking times for one published space (no guest details), for the MCP server and the listing page | **not yet** | **not yet** |
 
 The dates come from the session reports in `docs/history/` and the checks run
 when each was applied. `tooling/sql/bundle.mjs` can join several files into
@@ -208,7 +209,7 @@ done
 migration. It also warns about any `SECURITY DEFINER` function without a fixed
 `search_path` that was created outside these migrations.
 
-`rate_limits_test.sql` checks `20261208`. It resets the counters inside its
+`space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
 transaction, so for the second or so it runs, other requests that hit the same
 counters wait for it.
 
