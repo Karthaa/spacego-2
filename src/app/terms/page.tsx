@@ -39,8 +39,13 @@ export default function TermsPage() {
             Instant Book.
           </li>
           <li>
-            SpaceGo does not take payment at present. You pay the host directly, and any refund or
-            cancellation is agreed with the host.
+            SpaceGo does not take payment at present. You pay the host directly, and any refund is agreed
+            with the host.
+          </li>
+          <li>
+            Each listing shows the host&apos;s cancellation policy (flexible, moderate or strict) next to the
+            price. Hosts agree to honour the policy they choose. Where none is shown, agree cancellation
+            terms with the host before you book.
           </li>
           <li>Prices are set by hosts. Check the listing and confirm any extra charges with the host.</li>
         </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { isCancellationPolicy } from "@/lib/cancellation";
 import {
   Space,
   Booking,
@@ -467,6 +468,7 @@ function normalizeSpace(raw: Partial<Space> & { id: string }): Space {
     rating: isDemo ? 0 : numberOr(Number(raw.rating), 0),
     review_count: isDemo ? 0 : numberOr(Number(raw.review_count), 0),
     instant_book: Boolean(raw.instant_book),
+    ...(isCancellationPolicy(raw.cancellation_policy) ? { cancellation_policy: raw.cancellation_policy } : {}),
     ...(isDemo ? { is_demo: true } : {}),
     created_at: stringOr(raw.created_at, ""),
   };
@@ -1211,6 +1213,9 @@ export const SpaceGoStore = {
       rating: 5.0,
       review_count: 0,
       instant_book: Boolean(newSpaceData.instant_book),
+      ...(isCancellationPolicy(newSpaceData.cancellation_policy)
+        ? { cancellation_policy: newSpaceData.cancellation_policy }
+        : {}),
       created_at: new Date().toISOString(),
     };
 

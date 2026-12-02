@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { cancellationPolicyInfo, isCancellationPolicy, type CancellationPolicy } from "@/lib/cancellation";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import { matchKnownPlaces } from "@/lib/geo/places";
 import { getGeocodeProvider } from "@/lib/geo/geocode";
@@ -56,6 +57,7 @@ export interface PublicSpace {
   images: { url: string; caption?: string; is_cover?: boolean }[];
   owner_name: string;
   instant_book: boolean;
+  cancellation_policy: CancellationPolicy | null;
   is_demo: boolean;
 }
 
@@ -100,6 +102,7 @@ function toSpace(raw: unknown): PublicSpace | null {
       : [],
     owner_name: str(d.owner_name),
     instant_book: d.instant_book === true,
+    cancellation_policy: isCancellationPolicy(d.cancellation_policy) ? d.cancellation_policy : null,
     is_demo: d.is_demo === true,
   };
 }
@@ -240,6 +243,7 @@ export function summarise(space: PublicSpace, extra: { distanceM?: number; revie
     prices,
     currency: space.pricing.currency || "INR",
     instant_book: space.instant_book,
+    cancellation: cancellationPolicyInfo(space.cancellation_policy)?.summary ?? "Ask the host before booking.",
     checked_by_spacego: space.verification_level !== "listed",
     reviews: extra.reviews && extra.reviews.count > 0 ? extra.reviews : { count: 0, average: null },
     ...(extra.distanceM !== undefined ? { distance_km: Math.round(extra.distanceM / 100) / 10 } : {}),

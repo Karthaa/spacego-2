@@ -11,6 +11,7 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import dynamic from "next/dynamic";
 import { isValidLatLng, type LatLng } from "@/lib/geo";
 import { CATEGORIES, capacityFieldLabel, categoryNoun } from "@/lib/categories";
+import { CANCELLATION_POLICIES, isCancellationPolicy, type CancellationPolicy } from "@/lib/cancellation";
 import { PhotoUploader } from "./PhotoUploader";
 import { DocumentUploader } from "./DocumentUploader";
 
@@ -49,6 +50,7 @@ export interface SpaceFormValues {
   documents: ListingDocument[];
   status: Space["status"];
   instant_book: boolean;
+  cancellation_policy?: CancellationPolicy;
 }
 
 export interface SpaceFormProps {
@@ -202,6 +204,10 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
   const [closeTime, setCloseTime] = useState(initial?.operating_hours.close ?? "20:00");
 
   const [instantBook, setInstantBook] = useState(initial?.instant_book ?? true);
+  // New listings default to Moderate; an existing listing without one stays unset until the host picks.
+  const [cancellationPolicy, setCancellationPolicy] = useState<CancellationPolicy | "">(
+    initial ? initial.cancellation_policy ?? "" : "moderate"
+  );
 
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>(initial?.amenities ?? DEFAULT_AMENITIES);
 
@@ -308,6 +314,7 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
       // New listings start as drafts; SpaceGo reviews them before they go live.
       status: mode === "edit" && initial ? initial.status : "draft",
       instant_book: instantBook,
+      ...(isCancellationPolicy(cancellationPolicy) ? { cancellation_policy: cancellationPolicy } : {}),
     };
 
     setIsSubmitting(true);
@@ -568,6 +575,23 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
               </span>
             </span>
           </label>
+
+          <Select
+            label="Cancellation policy"
+            value={cancellationPolicy}
+            onChange={(e) => setCancellationPolicy(e.target.value as CancellationPolicy | "")}
+            helperText={`${
+              CANCELLATION_POLICIES.find((p) => p.id === cancellationPolicy)?.summary ??
+              "Shown next to your price, so guests know before they book."
+            } SpaceGo doesn't take payment, so you agree to honour it with your guests.`}
+          >
+            {cancellationPolicy === "" && <option value="">Not set: guests are asked to check with you</option>}
+            {CANCELLATION_POLICIES.map((policy) => (
+              <option key={policy.id} value={policy.id}>
+                {policy.label}
+              </option>
+            ))}
+          </Select>
         </div>
       </Card>
 
