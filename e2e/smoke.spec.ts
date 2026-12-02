@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test("home page renders the hero and search", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the right space");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Book any space in Kochi");
   await expect(page.getByRole("search", { name: /search workspaces/i })).toBeVisible();
 });
 
