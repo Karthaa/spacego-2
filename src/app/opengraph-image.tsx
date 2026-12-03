@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { LOGO_MARK } from "@/components/brand/Logo";
 
 // Image metadata
-export const alt = "SpaceGo · Book any space in Kochi, even from your AI assistant";
+export const alt = "SpaceGo · Book desks, meeting rooms, halls and parking in Kochi";
 export const size = {
   width: 1200,
   height: 630,
@@ -48,7 +48,7 @@ export default function OpengraphImage() {
             Book any space in Kochi
           </div>
           <div style={{ display: "flex", fontSize: 34, color: INK_MUTED }}>
-            Desks, offices, meeting rooms, studios and halls, even from Claude or ChatGPT.
+            Desks, offices, meeting rooms, studios, halls and parking, by the hour or day.
           </div>
         </div>
 

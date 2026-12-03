@@ -29,9 +29,9 @@ export default function HomePage() {
         <HeroSearch spaces={spaces} />
         <CategoryBrowse />
         <FeaturedSpaces spaces={spaces} loading={!ready} />
-        <AiBooking />
         <HowItWorks />
         <TrustNotes />
+        <AiBooking />
         <HomeFaq />
         <OwnerCallout />
       </main>
