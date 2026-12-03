@@ -10,10 +10,11 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { OwnerCallout } from "@/components/home/OwnerCallout";
 import { TrustNotes } from "@/components/home/TrustNotes";
 import { SpaceGoStore } from "@/lib/data/store";
-import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
+import { useSpaceGoReady, useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 
 export default function HomePage() {
   const dataVersion = useSpaceGoVersion();
+  const ready = useSpaceGoReady();
   const spaces = useMemo(() => {
     void dataVersion;
     return SpaceGoStore.getPublishedSpaces();
@@ -25,7 +26,7 @@ export default function HomePage() {
       <main id="main" className="flex-1">
         <HeroSearch spaces={spaces} />
         <CategoryBrowse />
-        <FeaturedSpaces spaces={spaces} />
+        <FeaturedSpaces spaces={spaces} loading={!ready} />
         <HowItWorks />
         <TrustNotes />
         <OwnerCallout />

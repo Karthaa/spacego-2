@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LocateFixed, MapPin, Search, Users, LayoutGrid } from "lucide-react";
+import { ArrowRight, LocateFixed, MapPin, Search, Sparkles, Users, LayoutGrid } from "lucide-react";
 import { SpaceGoStore } from "@/lib/data/store";
 import { CATEGORIES } from "@/lib/categories";
 import type { Space, WorkspaceCategory } from "@/types";
@@ -94,16 +94,23 @@ export function HeroSearch({ spaces }: { spaces: Space[] }) {
         <div className="absolute inset-0 -z-10 bg-black/50" aria-hidden="true" />
 
         <div className="px-6 pb-28 pt-16 sm:px-10 sm:pb-32 sm:pt-24 lg:px-14 lg:pb-36 lg:pt-28">
-          <p className="text-sm font-medium text-photo-ink/85">Desks, offices, meeting rooms and studios</p>
+          <Link
+            href="/ai"
+            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-sm font-medium text-photo-ink backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            New: book from Claude or ChatGPT
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
           <h1
             id="hero-heading"
-            className="mt-3 max-w-3xl font-display text-5xl leading-[1.02] text-photo-ink sm:text-6xl lg:text-7xl"
+            className="mt-5 max-w-4xl font-display text-5xl leading-[1.02] text-photo-ink sm:text-6xl lg:text-7xl"
           >
-            Find the right space to work, meet and create
+            Book any space in Kochi, even from your AI assistant
           </h1>
           <p className="mt-5 max-w-xl text-base text-photo-ink/85 sm:text-lg">
-            Book by the hour, day or month from local hosts. The host confirms your request, or it&apos;s
-            confirmed instantly where Instant Book is on.
+            Desks, offices, meeting rooms, studios, halls and parking, by the hour, day or month from local
+            hosts. The host confirms your request, or it&apos;s confirmed instantly where Instant Book is on.
           </p>
         </div>
       </div>

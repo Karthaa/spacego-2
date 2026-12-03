@@ -28,7 +28,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 const SITE_NAME = "SpaceGo";
-const SITE_TITLE = "SpaceGo · Find and book flexible workspaces";
+const SITE_TITLE = "SpaceGo · Book any space in Kochi, even from your AI assistant";
 const SITE_DESCRIPTION =
   "Find the right space. Search coworking desks, private offices, meeting rooms and studios, request a booking, and get confirmed by the host.";
 

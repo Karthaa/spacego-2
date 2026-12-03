@@ -1,15 +1,24 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useAuth } from "@/context/AuthContext";
 
 const HYDRATION_TIMEOUT_MS = 8000;
 
-// Pages that read no workspace data: they render straight away (and so are in
-// the first HTML for visitors and search engines) while the data loads.
-const PAGES_WITHOUT_DATA = new Set(["/about", "/contact", "/privacy", "/terms"]);
+// Pages that render straight away, so they are in the first HTML for visitors
+// and search engines, while the data loads. Each either reads no workspace data
+// or shows its own placeholder until useSpaceGoReady() is true. Anything that
+// renders here must look the same on the server and on the first client render.
+const PAGES_RENDERED_BEFORE_DATA = new Set(["/", "/about", "/contact", "/privacy", "/terms"]);
+
+const ReadyContext = createContext(true);
+
+/** False until the first load of workspace data has finished (always true without Supabase). */
+export function useSpaceGoReady(): boolean {
+  return useContext(ReadyContext);
+}
 
 /**
  * Loads the data the signed-in viewer may see (public spaces for everyone,
@@ -59,7 +68,7 @@ export function SpaceGoDataProvider({ children }: { children: React.ReactNode })
     };
   }, [remote, isLoading, viewerId, viewerRole]);
 
-  if (!ready && !PAGES_WITHOUT_DATA.has(pathname ?? "")) {
+  if (!ready && !PAGES_RENDERED_BEFORE_DATA.has(pathname ?? "")) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
         <div className="text-center">
@@ -72,7 +81,7 @@ export function SpaceGoDataProvider({ children }: { children: React.ReactNode })
     );
   }
 
-  return <>{children}</>;
+  return <ReadyContext.Provider value={ready}>{children}</ReadyContext.Provider>;
 }
 
 /**
