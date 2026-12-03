@@ -37,6 +37,7 @@ import { bookingPrice, isWholeVenue } from "@/lib/pricing";
 import { openingHoursProblems, parseClock, parseStart } from "@/lib/mcp/booking-rules";
 import { Booking, Space } from "@/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { headlinePrice } from "@/components/common/SpaceCard";
 
 type DurationType = "hourly" | "daily" | "monthly";
 
@@ -162,8 +163,19 @@ export default function SpaceDetailPage({
   };
 
   const handleShare = async () => {
+    const url = window.location.origin + window.location.pathname;
+    // Phones get the system share sheet (WhatsApp, Messages, mail); elsewhere copy the link.
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: space.title, text: `${space.title} on SpaceGo`, url });
+        return;
+      } catch (err) {
+        // The person closed the sheet: nothing to report.
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
     try {
-      await navigator.clipboard?.writeText(window.location.href);
+      await navigator.clipboard.writeText(url);
       success("Link copied");
     } catch {
       error("Could not copy the link", "Copy it from your browser's address bar instead.");
@@ -365,6 +377,8 @@ export default function SpaceDetailPage({
         </div>
       </main>
 
+      <MobileBookingBar space={space} />
+
       {/* Gallery lightbox */}
       <Modal isOpen={galleryIndex !== null} onClose={() => setGalleryIndex(null)} title={space.title} maxWidth="4xl">
         {galleryIndex !== null && images[galleryIndex] && (
@@ -513,6 +527,58 @@ function ReviewDetails({ space }: { space: Space }) {
 }
 
 /** The host's cancellation policy, next to the booking button. */
+/**
+ * Phones and tablets: the booking panel sits below the details, so keep the
+ * price and a way to it on screen. Hidden while the panel itself is in view.
+ */
+function MobileBookingBar({ space }: { space: Space }) {
+  const [panelVisible, setPanelVisible] = useState(false);
+  const price = headlinePrice(space);
+
+  useEffect(() => {
+    const panel = document.getElementById("book");
+    if (!panel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setPanelVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px -20% 0px",
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      {/* Room for the bar, so it never covers the end of the page. */}
+      <div aria-hidden="true" className="h-20 lg:hidden" />
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur transition-transform duration-200 lg:hidden",
+          panelVisible && "pointer-events-none translate-y-full"
+        )}
+        aria-hidden={panelVisible}
+      >
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+          <div className="min-w-0">
+            {price ? (
+              <p className="text-base text-ink">
+                <span className="font-semibold">{formatCurrency(price.amount, space.pricing.currency)}</span>
+                <span className="text-ink-muted"> / {price.unit}</span>
+              </p>
+            ) : (
+              <p className="text-base font-semibold text-ink">Ask for a price</p>
+            )}
+            <p className="truncate text-sm text-ink-muted">
+              {space.instant_book ? "Instant Book" : "Host confirms each request"}
+            </p>
+          </div>
+          <a href="#book" tabIndex={panelVisible ? -1 : undefined} className={buttonClasses({ size: "lg" })}>
+            {space.instant_book ? "Book now" : "Request to book"}
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function CancellationNote({ policy }: { policy: Space["cancellation_policy"] }) {
   const info = cancellationPolicyInfo(policy);
   return (
