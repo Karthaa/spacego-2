@@ -13,7 +13,7 @@ import { matchKnownPlaces } from "@/lib/geo/places";
 import { PopularAreas } from "@/components/home/PopularAreas";
 
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=80";
+  "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?auto=format&fit=crop&w=2000&q=80";
 
 function countMatches(spaces: Space[], location: string, category: string, seats: number): number {
   const q = location.trim().toLowerCase();
@@ -100,18 +100,18 @@ export function HeroSearch({ spaces }: { spaces: Space[] }) {
             className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-sm font-medium text-photo-ink backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            New: book from Claude or ChatGPT
+            Also bookable from Claude and ChatGPT
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <h1
             id="hero-heading"
             className="mt-5 max-w-4xl font-display text-5xl leading-[1.02] text-photo-ink sm:text-6xl lg:text-7xl"
           >
-            Book any space in Kochi, even from your AI assistant
+            Book any space in Kochi, by the hour or the day
           </h1>
           <p className="mt-5 max-w-xl text-base text-photo-ink/85 sm:text-lg">
-            Desks, offices, meeting rooms, studios, halls and parking, by the hour, day or month from local
-            hosts. The host confirms your request, or it&apos;s confirmed instantly where Instant Book is on.
+            Desks, offices, meeting rooms, studios, event halls, auditoriums and parking from local hosts. See the
+            full price before you book, and get confirmed by the host.
           </p>
         </div>
       </div>

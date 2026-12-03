@@ -34,13 +34,13 @@ export function AiBooking() {
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            New: book with AI
+            Also on AI assistants
           </p>
           <h2 id="ai-heading" className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">
-            Ask your AI assistant for a space
+            Prefer to ask your AI assistant?
           </h2>
           <p className="mt-3 max-w-xl text-base text-ink-muted sm:text-lg">
-            SpaceGo works inside Claude, ChatGPT and other assistants through MCP, the open standard for connecting AI assistants to apps. Search, check a time and get the price without leaving the chat.
+            The same spaces, prices and booking rules are available inside Claude, ChatGPT and other assistants that support MCP. Search, check a time and get the price in the chat, then confirm on SpaceGo.
           </p>
 
           <ol className="mt-8 space-y-6">

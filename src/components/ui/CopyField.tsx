@@ -35,9 +35,12 @@ export function CopyField({
   value,
   label,
   size = "md",
+  mono = true,
   className,
 }: {
   value: string;
+  /** Monospace for addresses and commands; false for sentences such as prompts. */
+  mono?: boolean;
   /** Names what is copied, for the button's accessible name ("Copy connector address"). */
   label: string;
   size?: "md" | "lg";
@@ -57,7 +60,8 @@ export function CopyField({
       <code
         ref={textRef}
         className={cn(
-          "flex min-w-0 flex-1 items-center overflow-x-auto whitespace-nowrap px-4 font-mono text-ink",
+          "flex min-w-0 flex-1 items-center px-4 text-ink",
+          mono ? "break-all font-mono" : "break-words font-sans",
           size === "lg" ? "py-4 text-base sm:text-lg" : "py-3 text-sm"
         )}
       >

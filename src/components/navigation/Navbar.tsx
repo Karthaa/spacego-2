@@ -22,6 +22,7 @@ import { NotificationItem, UserRole } from "@/types";
 import { cn } from "@/lib/utils";
 import { Logo as BrandLogo } from "@/components/brand/Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { ConnectAiButton } from "./ConnectAiButton";
 import { MobileTabBar } from "./MobileTabBar";
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -149,6 +150,8 @@ export function Navbar() {
             >
               List your space
             </Link>
+
+            <ConnectAiButton />
 
             <ThemeToggle />
 

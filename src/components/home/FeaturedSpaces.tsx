@@ -39,7 +39,7 @@ export function FeaturedSpaces({ spaces, loading = false }: { spaces: Space[]; l
           <div className="max-w-xl">
             <p className="text-lg font-semibold text-ink">New spaces are being added</p>
             <p className="mt-2 text-base text-ink-muted">
-              Hosts are listing their workspaces now. Tell us the area and size you need and we&apos;ll look for a
+              Hosts are listing desks, rooms, halls and parking now. Tell us the area and size you need and we&apos;ll look for a
               match, or list your own space and be one of the first hosts.
             </p>
           </div>

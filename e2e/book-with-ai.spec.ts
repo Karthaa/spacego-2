@@ -43,3 +43,15 @@ test("the MCP endpoint answers initialize and lists its tools", async ({ request
   const names = (await list.json()).result.tools.map((t: { name: string }) => t.name).sort();
   expect(names).toEqual(["check_availability", "create_booking_link", "get_quote", "get_space", "search_spaces"]);
 });
+
+test("the header's Connect AI button shows the connector address to copy", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Connect AI" }).click();
+  const panel = page.getByRole("dialog", { name: "Connect SpaceGo to your AI assistant" });
+  await expect(panel.getByText(/\/mcp$/)).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Copy connector address" })).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("header").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+});
