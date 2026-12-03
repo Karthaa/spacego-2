@@ -76,7 +76,7 @@ automation:
 environments:
   stage:
     description: Deployed on every merge to main, before prod. Pull requests plan and verify here.
-    url: https://spacego-2-web-stage.kartha.workers.dev
+    url: https://spacego-stage.kartha.workers.dev
     activation:
       triggerRefs: [github-pull-request, github-push-main, local-development]
     parameterDefaults:
@@ -90,7 +90,7 @@ environments:
       requireApproval: "false"
   prod:
     description: Where visitors are. Deploys after stage converges on the same commit.
-    url: https://spacego-2-web-prod.kartha.workers.dev
+    url: https://spacego-prod.kartha.workers.dev
     activation:
       triggerRefs: [github-push-main, local-development]
     promotion:
@@ -146,7 +146,7 @@ components:
       wranglerConfig: wrangler.jsonc
       workerEntrypoint: .open-next/worker.js
       assetsDir: .open-next/assets
-      workerName: spacego-2-web
+      workerName: spacego
       environmentAwareWorkerName: true
       workersDevSubdomain: kartha  # the connected Cloudflare account's workers.dev subdomain
       environmentBuildVar: ORUN_ENVIRONMENT
@@ -173,7 +173,7 @@ components:
           profile: verify
           env:
             # Build-time public values per environment (NEXT_PUBLIC_*, VITE_*, PUBLIC_*).
-            NEXT_PUBLIC_SITE_URL: https://spacego-2-web-stage.kartha.workers.dev
+            NEXT_PUBLIC_SITE_URL: https://spacego-stage.kartha.workers.dev
             # Supabase project: SpaceGo-Staging. Public browser values.
             NEXT_PUBLIC_SUPABASE_URL: https://itbpynkutqdrxspazaxr.supabase.co
             NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_fVPWLNkSFXgApcvHJXSfdw_I4r551XO
@@ -184,7 +184,7 @@ components:
         - name: prod
           profile: verify
           env:
-            NEXT_PUBLIC_SITE_URL: https://spacego-2-web-prod.kartha.workers.dev
+            NEXT_PUBLIC_SITE_URL: https://spacego-prod.kartha.workers.dev
             # Supabase project: spacego-dev (temporary prod backend until a
             # dedicated production project exists). Public browser values.
             NEXT_PUBLIC_SUPABASE_URL: https://hxsstsfsqlzqhtfizbcq.supabase.co
