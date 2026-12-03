@@ -4,7 +4,7 @@
  */
 
 /** The SpaceGo test site (Orun "stage"). It carries demo listings and is never indexed. */
-export const TEST_SITE_HOSTS: readonly string[] = ["spacego-2-web-stage.orun-pool-9b971c2c.workers.dev"];
+export const TEST_SITE_HOSTS: readonly string[] = ["spacego-2-web-stage.sreehariskartha123.workers.dev"];
 
 const FALLBACK_ORIGIN = "http://localhost:3000";
 
