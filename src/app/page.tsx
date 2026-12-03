@@ -9,6 +9,8 @@ import { FeaturedSpaces } from "@/components/home/FeaturedSpaces";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { OwnerCallout } from "@/components/home/OwnerCallout";
 import { TrustNotes } from "@/components/home/TrustNotes";
+import { AiBooking } from "@/components/home/AiBooking";
+import { HomeFaq } from "@/components/home/HomeFaq";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useSpaceGoReady, useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 
@@ -27,8 +29,10 @@ export default function HomePage() {
         <HeroSearch spaces={spaces} />
         <CategoryBrowse />
         <FeaturedSpaces spaces={spaces} loading={!ready} />
+        <AiBooking />
         <HowItWorks />
         <TrustNotes />
+        <HomeFaq />
         <OwnerCallout />
       </main>
       <Footer />

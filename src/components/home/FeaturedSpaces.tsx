@@ -56,8 +56,9 @@ export function FeaturedSpaces({ spaces, loading = false }: { spaces: Space[]; l
         </div>
       ) : (
         <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((space) => (
-            <li key={space.id}>
+          {featured.map((space, index) => (
+            // Phones show the first four, so the page doesn't turn into one long list.
+            <li key={space.id} className={index >= 4 ? "hidden sm:block" : undefined}>
               <SpaceCard space={space} />
             </li>
           ))}

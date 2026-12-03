@@ -10,6 +10,7 @@ import type { Space, WorkspaceCategory } from "@/types";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { cn } from "@/lib/utils";
 import { matchKnownPlaces } from "@/lib/geo/places";
+import { PopularAreas } from "@/components/home/PopularAreas";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=80";
@@ -190,7 +191,9 @@ export function HeroSearch({ spaces }: { spaces: Space[] }) {
         </button>
       </form>
 
-      <p className="mt-4 flex justify-center">
+      <PopularAreas />
+
+      <p className="mt-3 flex justify-center">
         <Link
           href="/discover"
           className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"

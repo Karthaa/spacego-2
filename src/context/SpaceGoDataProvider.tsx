@@ -11,7 +11,7 @@ const HYDRATION_TIMEOUT_MS = 8000;
 // and search engines, while the data loads. Each either reads no workspace data
 // or shows its own placeholder until useSpaceGoReady() is true. Anything that
 // renders here must look the same on the server and on the first client render.
-const PAGES_RENDERED_BEFORE_DATA = new Set(["/", "/about", "/contact", "/privacy", "/terms"]);
+const PAGES_RENDERED_BEFORE_DATA = new Set(["/", "/about", "/contact", "/privacy", "/terms", "/ai"]);
 
 const ReadyContext = createContext(true);
 
