@@ -8,8 +8,8 @@ their spaces, and admins review listings before they go live.
 
 | Site | URL | Notes |
 |---|---|---|
-| Test site (stage) | https://spacego-2-web-stage.orun-pool-9b971c2c.workers.dev | Carries labelled demo listings; not indexed by search engines |
-| Production | https://spacego-2-web-prod.orun-pool-9b971c2c.workers.dev | |
+| Test site (stage) | https://spacego-2-web-stage.sreehariskartha123.workers.dev | Carries labelled demo listings; not indexed by search engines |
+| Production | https://spacego-2-web-prod.sreehariskartha123.workers.dev | |
 
 ## What it does
 
