@@ -5,7 +5,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SpaceGoDataProvider } from "@/context/SpaceGoDataProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { THEME_STORAGE_KEY } from "@/lib/theme-constants";
-import { isTestSite, siteUrl } from "@/lib/site";
+import { isTestSite, siteOrigin, siteUrl } from "@/lib/site";
+import { jsonLdString, siteJsonLd } from "@/lib/seo/jsonld";
 import { TestSiteBanner } from "@/components/navigation/TestSiteBanner";
 
 const geistSans = Geist({
@@ -95,6 +96,8 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {/* Organization and WebSite structured data; rendered outside the data providers so it is in the first HTML. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd(siteOrigin())) }} />
         <TestSiteBanner />
         <AuthProvider>
           <SpaceGoDataProvider>

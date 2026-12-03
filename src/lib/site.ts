@@ -28,3 +28,15 @@ export function siteOrigin(): string {
 export function isTestSite(): boolean {
   return TEST_SITE_HOSTS.includes(siteUrl().hostname.toLowerCase());
 }
+
+const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+
+/**
+ * Public contact address for support and legal notices, from
+ * NEXT_PUBLIC_CONTACT_EMAIL (set per environment in intent.yaml). Null when it
+ * is unset or not a plain email address.
+ */
+export function contactEmail(): string | null {
+  const raw = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  return raw && raw.length <= 254 && EMAIL.test(raw) ? raw : null;
+}

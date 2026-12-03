@@ -28,9 +28,11 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "SpaceGo",
     links: [
+      { href: "/about", label: "About SpaceGo" },
       { href: "/#how-it-works", label: "How booking works" },
       { href: "/dashboard", label: "Your bookings" },
       { href: "/auth/register", label: "Create an account" },
+      { href: "/contact", label: "Contact" },
     ],
   },
 ];
@@ -69,7 +71,16 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} SpaceGo. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()} SpaceGo. All rights reserved.{" "}
+            <Link href="/privacy" className="underline-offset-2 hover:text-ink hover:underline">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/terms" className="underline-offset-2 hover:text-ink hover:underline">
+              Terms
+            </Link>
+          </p>
           <p>Prices are set by hosts. Bookings are confirmed by the host unless marked Instant Book.</p>
         </div>
       </div>
