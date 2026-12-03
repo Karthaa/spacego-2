@@ -72,6 +72,15 @@ spec:
               environmentAwareProjectName for parity.
             default: false
 
+          bareNameEnvironment:
+            type: string
+            description: >-
+              Optional environment that keeps the plain workerName even when
+              environmentAwareWorkerName is true (e.g. "prod", so production
+              answers at <workerName>.<subdomain>.workers.dev while stage gets
+              <workerName>-stage). Empty: every environment gets the suffix.
+            default: ""
+
           environmentBuildVar:
             type: string
             description: >-

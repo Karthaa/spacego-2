@@ -90,7 +90,7 @@ environments:
       requireApproval: "false"
   prod:
     description: Where visitors are. Deploys after stage converges on the same commit.
-    url: https://spacego-prod.kartha.workers.dev
+    url: https://spacego.kartha.workers.dev
     activation:
       triggerRefs: [github-push-main, local-development]
     promotion:
@@ -148,6 +148,8 @@ components:
       assetsDir: .open-next/assets
       workerName: spacego
       environmentAwareWorkerName: true
+      # Production keeps the plain name: spacego.kartha.workers.dev.
+      bareNameEnvironment: prod
       workersDevSubdomain: kartha  # the connected Cloudflare account's workers.dev subdomain
       environmentBuildVar: ORUN_ENVIRONMENT
       installCommand: npm ci
@@ -184,7 +186,7 @@ components:
         - name: prod
           profile: verify
           env:
-            NEXT_PUBLIC_SITE_URL: https://spacego-prod.kartha.workers.dev
+            NEXT_PUBLIC_SITE_URL: https://spacego.kartha.workers.dev
             # Supabase project: spacego-dev (temporary prod backend until a
             # dedicated production project exists). Public browser values.
             NEXT_PUBLIC_SUPABASE_URL: https://hxsstsfsqlzqhtfizbcq.supabase.co
