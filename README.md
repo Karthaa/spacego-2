@@ -9,7 +9,7 @@ their spaces, and admins review listings before they go live.
 | Site | URL | Notes |
 |---|---|---|
 | Test site (stage) | https://spacego-stage.kartha.workers.dev | Carries labelled demo listings; not indexed by search engines |
-| Production | https://spacego-prod.kartha.workers.dev | |
+| Production | https://spacego.kartha.workers.dev | |
 
 ## What it does
 
