@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, use } from "react";
+import React, { useEffect, useState, useMemo, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -32,6 +32,7 @@ import { SpaceGoStore } from "@/lib/data/store";
 import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { capacityLabel, categoryNoun } from "@/lib/categories";
 import { bookingPrice, isWholeVenue } from "@/lib/pricing";
+import { openingHoursProblems, parseClock, parseStart } from "@/lib/mcp/booking-rules";
 import { Booking, Space } from "@/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
@@ -47,8 +48,44 @@ function availableDurations(space: Space): DurationType[] {
   return (["hourly", "daily", "monthly"] as const).filter((d) => Boolean(space.pricing[d]));
 }
 
-export default function SpaceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+/** A booking filled in from a link, for example one an AI assistant made with the SpaceGo MCP server. */
+interface BookingPrefill {
+  date?: string;
+  time?: string;
+  duration?: DurationType;
+  units?: number;
+  people?: number;
+  fromAi: boolean;
+}
+
+function readPrefill(sp: SearchParams): BookingPrefill {
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const date = one("date");
+  const time = parseClock(one("time")) ?? undefined;
+  const duration = one("duration");
+  const units = Number(one("units"));
+  const people = Number(one("people"));
+  return {
+    date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+    time,
+    duration: duration === "hourly" || duration === "daily" || duration === "monthly" ? duration : undefined,
+    units: Number.isInteger(units) && units >= 1 ? units : undefined,
+    people: Number.isInteger(people) && people >= 1 && people <= 10000 ? people : undefined,
+    fromAi: one("from") === "ai",
+  };
+}
+
+export default function SpaceDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
   const { id: spaceId } = use(params);
+  const prefill = readPrefill(use(searchParams));
   const router = useRouter();
   const { user } = useAuth();
   const { success, error } = useToast();
@@ -314,7 +351,14 @@ export default function SpaceDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div>
-            <BookingPanel space={space} onSignInRequired={() => router.push(`/auth/login?redirect=${encodeURIComponent(`/spaces/${space.id}`)}`)} />
+            <BookingPanel
+              space={space}
+              prefill={prefill}
+              onSignInRequired={() =>
+                // Keep the filled-in booking (date, time, length, people) through sign-in.
+                router.push(`/auth/login?redirect=${encodeURIComponent(`/spaces/${space.id}${window.location.search}`)}`)
+              }
+            />
           </div>
         </div>
       </main>
@@ -466,21 +510,41 @@ function ReviewDetails({ space }: { space: Space }) {
   );
 }
 
-function BookingPanel({ space, onSignInRequired }: { space: Space; onSignInRequired: () => void }) {
+function BookingPanel({
+  space,
+  prefill,
+  onSignInRequired,
+}: {
+  space: Space;
+  prefill: BookingPrefill;
+  onSignInRequired: () => void;
+}) {
   const { user } = useAuth();
   const { success, error } = useToast();
   const durations = availableDurations(space);
+  const openingTime = parseClock(space.operating_hours?.open) ?? "09:00";
 
   const [bookingDate, setBookingDate] = useState(() => {
+    if (prefill.date) return prefill.date;
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     return tomorrow.toISOString().split("T")[0];
   });
-  const [durationType, setDurationType] = useState<DurationType>(
-    durations.includes("daily") ? "daily" : durations[0] ?? "daily"
+  const [startTime, setStartTime] = useState(prefill.time ?? openingTime);
+  const [durationType, setDurationType] = useState<DurationType>(() =>
+    prefill.duration && durations.includes(prefill.duration)
+      ? prefill.duration
+      : durations.includes("daily") ? "daily" : durations[0] ?? "daily"
   );
-  const [durationUnits, setDurationUnits] = useState(1);
-  const [seats, setSeats] = useState(1);
+  const [durationUnits, setDurationUnits] = useState(() =>
+    prefill.units ? Math.min(prefill.units, DURATION_LABEL[durationType].max) : 1
+  );
+  const [seats, setSeats] = useState(prefill.people ?? 1);
+
+  // A link from an AI assistant opens on the booking panel.
+  useEffect(() => {
+    if (prefill.fromAi) document.getElementById("book")?.scrollIntoView({ block: "start" });
+  }, [prefill.fromAi]);
   const [specialRequests, setSpecialRequests] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
@@ -525,9 +589,22 @@ function BookingPanel({ space, onSignInRequired }: { space: Space; onSignInRequi
       return;
     }
 
+    // Local time at the space (IST). Hourly bookings start at the chosen time;
+    // daily and monthly ones at the opening time.
+    const start = parseStart(`${bookingDate}T${durationType === "hourly" ? startTime : openingTime}`, space.operating_hours);
+    if (!start) {
+      error("Check the date and time", "Choose a valid start date and time.");
+      return;
+    }
+    const hoursProblem = openingHoursProblems(start, durationType, durationUnits, space.operating_hours)[0];
+    if (hoursProblem) {
+      error("Outside opening hours", hoursProblem);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const startIso = new Date(`${bookingDate}T09:00:00Z`).toISOString();
+      const startIso = start.toISOString();
       // Must match the server's duration rule: hourly = N hours, daily = N
       // days, monthly = N x 30 days (spacego_create_booking).
       const unitMs =
@@ -566,8 +643,13 @@ function BookingPanel({ space, onSignInRequired }: { space: Space; onSignInRequi
 
   return (
     <>
-      <aside aria-labelledby="booking-heading" className="rounded-lg border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-24">
+      <aside id="book" aria-labelledby="booking-heading" className="scroll-mt-24 rounded-lg border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-24">
         <h2 id="booking-heading" className="sr-only">Book this space</h2>
+        {prefill.fromAi && (
+          <p className="mb-4 rounded-md bg-surface-muted px-3 py-2 text-sm text-ink">
+            Filled in from your AI assistant. Check the details, then send.
+          </p>
+        )}
         <p className="text-ink">
           <span className="text-2xl font-semibold">{formatCurrency(unitRate, currency)}</span>
           <span className="text-base text-ink-muted"> / {label.unit}{wholeVenue ? ", whole venue" : perSeat ? ` per ${seatNoun(1)}` : ""}</span>
@@ -597,6 +679,17 @@ function BookingPanel({ space, onSignInRequired }: { space: Space; onSignInRequi
             min={new Date().toISOString().split("T")[0]}
             onChange={(e) => setBookingDate(e.target.value)}
           />
+
+          {durationType === "hourly" && (
+            <Input
+              label="Start time (Kochi time)"
+              type="time"
+              required
+              step={900}
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+            />
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <Input

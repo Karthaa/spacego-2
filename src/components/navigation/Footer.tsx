@@ -30,6 +30,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/about", label: "About SpaceGo" },
       { href: "/#how-it-works", label: "How booking works" },
+      { href: "/ai", label: "Book with AI" },
       { href: "/dashboard", label: "Your bookings" },
       { href: "/auth/register", label: "Create an account" },
       { href: "/contact", label: "Contact" },
