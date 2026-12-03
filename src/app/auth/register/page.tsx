@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { Logo } from "@/components/navigation/Navbar";
 import { homeForRole } from "@/lib/auth/redirects";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 import { cn } from "@/lib/utils";
 import { Mail, Lock, User, Phone, Building2 } from "lucide-react";
 
@@ -147,7 +148,9 @@ export default function RegisterPage() {
           Book flexible workspace, or host your own space.
         </p>
 
-        <Card elevation="raised" padding="lg" className="mt-8">
+        <Card elevation="raised" padding="lg" className="mt-8 space-y-6">
+          <GoogleSignIn next="/dashboard" onError={setFormError} />
+
           <form onSubmit={handleRegister} className="space-y-5" noValidate>
             <fieldset>
               <legend className="text-sm font-medium text-ink">
