@@ -12,6 +12,7 @@ import { Logo } from "@/components/navigation/Navbar";
 import { authLinkErrorMessage } from "@/lib/auth/messages";
 import { homeForRole, safeNextPath } from "@/lib/auth/redirects";
 import { Mail, Lock, AlertTriangle, LogOut } from "lucide-react";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 
 export default function LoginPage() {
   return (
@@ -134,6 +135,8 @@ function LoginContent() {
               {formError ?? authLinkErrorMessage(queryError)}
             </div>
           )}
+
+          <GoogleSignIn next={redirectTarget ?? "/dashboard"} onError={setFormError} />
 
           <form onSubmit={handleLogin} className="space-y-5" noValidate>
             <Input
