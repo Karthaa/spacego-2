@@ -52,6 +52,7 @@ export default function EditWorkspaceListingPage({ params }: { params: Promise<{
       images: values.images,
       documents: values.documents,
       instant_book: values.instant_book,
+      cancellation_policy: values.cancellation_policy,
     });
 
     if (!result.ok) {

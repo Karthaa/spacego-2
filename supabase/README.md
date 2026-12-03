@@ -54,6 +54,7 @@ then production, each as one transaction:
 | `20261207_spacego_security_hardening.sql` | Closes the unused older tables to the API; fixed `search_path` for the role-guard function | **not yet** | **not yet** |
 | `20261208_spacego_rate_limits.sql` | Rate limits on enquiries, search logging, booking requests and property requests | **not yet** | **not yet** |
 | `20261209_spacego_space_busy_slots.sql` | Public read-only calendar of confirmed booking times for one published space (no guest details), for the MCP server and the listing page | **not yet** | **not yet** |
+| `20261210_spacego_cancellation_policy.sql` | Each listing's cancellation policy (flexible, moderate, strict or null) in the public read model | **not yet** | **not yet** |
 
 The dates come from the session reports in `docs/history/` and the checks run
 when each was applied. `tooling/sql/bundle.mjs` can join several files into
@@ -209,7 +210,7 @@ done
 migration. It also warns about any `SECURITY DEFINER` function without a fixed
 `search_path` that was created outside these migrations.
 
-`space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
+`cancellation_policy_test.sql` checks `20261210`. `space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
 transaction, so for the second or so it runs, other requests that hit the same
 counters wait for it.
 

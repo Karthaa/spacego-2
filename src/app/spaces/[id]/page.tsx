@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
+  CalendarX,
   Check,
   Clock,
   Grid2x2,
@@ -31,6 +32,7 @@ import { useAuth } from "@/context/AuthContext";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { capacityLabel, categoryNoun } from "@/lib/categories";
+import { cancellationPolicyInfo } from "@/lib/cancellation";
 import { bookingPrice, isWholeVenue } from "@/lib/pricing";
 import { openingHoursProblems, parseClock, parseStart } from "@/lib/mcp/booking-rules";
 import { Booking, Space } from "@/types";
@@ -510,6 +512,25 @@ function ReviewDetails({ space }: { space: Space }) {
   );
 }
 
+/** The host's cancellation policy, next to the booking button. */
+function CancellationNote({ policy }: { policy: Space["cancellation_policy"] }) {
+  const info = cancellationPolicyInfo(policy);
+  return (
+    <p className="flex items-start gap-2 text-sm text-ink-muted">
+      <CalendarX className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>
+        {info ? (
+          <>
+            <span className="font-medium text-ink">{info.label} cancellation.</span> {info.summary}
+          </>
+        ) : (
+          "Ask the host about cancellations before you book."
+        )}
+      </span>
+    </p>
+  );
+}
+
 function BookingPanel({
   space,
   prefill,
@@ -751,6 +772,7 @@ function BookingPanel({
               ? "Instant Book: confirmed as soon as SpaceGo checks the dates are free. No payment is taken on SpaceGo."
               : "The host reviews your request before it's confirmed. The final price is calculated by SpaceGo when you book. No payment is taken on SpaceGo."}
           </p>
+          <CancellationNote policy={space.cancellation_policy} />
           {space.is_demo && (
             <p className="text-sm font-medium text-ink">Demo booking: nothing is sent to the venue.</p>
           )}
