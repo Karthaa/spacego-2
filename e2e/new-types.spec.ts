@@ -116,3 +116,17 @@ test("parking is priced per vehicle", async ({ page }) => {
   await expect(page.getByText(/× 3 hours × 2 vehicles/)).toBeVisible();
   await expect(totalRow(page)).toHaveText("₹132"); // 20 x 3 x 2 = 120, + 12 fee
 });
+
+test("home shows bookable spaces first, then real venues by type with counts", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: "Spaces you can book" })).toBeVisible();
+  const venues = page.locator("section", { has: page.getByRole("heading", { level: 2, name: "Find the right venue" }) });
+  await expect(venues.getByRole("button", { name: /^All types 2$/ })).toHaveAttribute("aria-pressed", "true");
+  await venues.getByRole("button", { name: /^Auditoriums 1$/ }).click();
+  await expect(venues.locator("article")).toHaveCount(1);
+  await expect(venues.locator("article", { hasText: "Ernakulam Town Hall" })).toBeVisible();
+  await expect(venues.getByRole("link", { name: "See all 1" })).toHaveAttribute("href", "/spaces?category=auditorium");
+
+  const browse = page.locator("section", { has: page.locator("#browse-heading") });
+  await expect(browse.getByRole("link", { name: /^Parking/ })).toContainText(/\d+ places?/);
+});

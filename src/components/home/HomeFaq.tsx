@@ -10,6 +10,10 @@ const FAQ = [
     a: "Pick a space, choose the date, time and number of people, and send a booking request. The host accepts or declines it. Spaces marked Instant Book are confirmed as soon as SpaceGo checks the time is free.",
   },
   {
+    q: "What does \"Not on SpaceGo yet\" mean?",
+    a: "It marks a real venue in Kochi that hasn't joined SpaceGo, so it has no prices and can't be booked here. Its page shows where the details come from. Tap Ask SpaceGo for this space and we'll invite the venue to list it, and let you know when you can book.",
+  },
+  {
     q: "How do I pay?",
     a: "SpaceGo does not take payment at present. You see the host's rate and the 10% service fee before you send a request, and you pay the host directly.",
   },

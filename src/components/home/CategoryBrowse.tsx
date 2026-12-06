@@ -20,13 +20,25 @@ const PHOTOS: Record<WorkspaceCategory, string> = {
   parking: unsplash("photo-1506521781263-d8422e82f27a"),
 };
 
-export function CategoryBrowse() {
+/** "39 places", or nothing while the listings load (counts is null). */
+function countLabel(n: number | undefined): string {
+  if (n === undefined) return "";
+  if (n === 0) return "Coming soon";
+  return n === 1 ? "1 place" : `${n} places`;
+}
+
+export function CategoryBrowse({ counts = null }: { counts?: Partial<Record<WorkspaceCategory, number>> | null }) {
+  const total = counts ? Object.values(counts).reduce((a, b) => a + (b ?? 0), 0) : 0;
   return (
     <section aria-labelledby="browse-heading" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
       <SectionHeader
         id="browse-heading"
         title="Browse by type of space"
-        description="From a desk for the afternoon to a hall for an event, or a place to park."
+        description={
+          total > 0
+            ? `${total} spaces across Kochi, from a desk for the afternoon to a hall for an event, or a place to park.`
+            : "From a desk for the afternoon to a hall for an event, or a place to park."
+        }
         action={{ href: "/spaces", label: "All spaces" }}
       />
 
@@ -55,6 +67,17 @@ export function CategoryBrowse() {
                 />
               </p>
               <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{category.description}</p>
+              {counts && (
+                <p
+                  className={
+                    (counts[category.id] ?? 0) > 0
+                      ? "mt-1 text-sm font-medium text-accent"
+                      : "mt-1 text-sm text-ink-subtle"
+                  }
+                >
+                  {countLabel(counts[category.id] ?? 0)}
+                </p>
+              )}
             </Link>
           </li>
         ))}
