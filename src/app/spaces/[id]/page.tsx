@@ -9,6 +9,7 @@ import {
   CalendarX,
   Check,
   Clock,
+  ExternalLink,
   Grid2x2,
   Heart,
   Info,
@@ -31,13 +32,21 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
-import { capacityLabel, categoryNoun } from "@/lib/categories";
+import { capacityLabel, categoryLabel, categoryNoun } from "@/lib/categories";
 import { cancellationPolicyInfo } from "@/lib/cancellation";
 import { bookingPrice, isWholeVenue } from "@/lib/pricing";
 import { openingHoursProblems, parseClock, parseStart } from "@/lib/mcp/booking-rules";
 import { Booking, Space } from "@/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { headlinePrice } from "@/components/common/SpaceCard";
+import { DemandRequestModal } from "@/components/common/DemandRequestModal";
+import {
+  DIRECTORY_LABEL,
+  directoryDescription,
+  directorySource,
+  isDirectoryListing,
+  venueNoun,
+} from "@/lib/directory";
 
 type DurationType = "hourly" | "daily" | "monthly";
 
@@ -102,6 +111,7 @@ export default function SpaceDetailPage({
 
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const [isSavingFavourite, setIsSavingFavourite] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
 
   const isFavorited = useMemo(() => {
     void dataVersion;
@@ -143,6 +153,9 @@ export default function SpaceDetailPage({
   // database also strips it from public reads otherwise.
   const streetAddress = space.location.address_visibility === "exact" ? space.location.address : "";
   const place = [streetAddress, space.location.city, space.location.country].filter(Boolean).join(", ");
+  const directory = isDirectoryListing(space);
+  const source = directory ? directorySource(space) : null;
+  const description = directory ? directoryDescription(space) : space.description;
 
   const handleFavoriteToggle = async () => {
     if (!user) {
@@ -226,14 +239,20 @@ export default function SpaceDetailPage({
           </div>
         </div>
 
-        {space.is_demo && (
-          <p
+        {directory && (
+          <div
             role="note"
-            className="mt-4 rounded-md border border-line bg-surface-muted px-4 py-3 text-sm text-ink-muted"
+            className="mt-4 flex flex-col gap-3 rounded-md border border-line bg-surface-muted px-4 py-3 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between"
           >
-            <strong className="font-semibold text-ink">Demo listing</strong> based on a real Kochi place, for trying
-            SpaceGo. The venue hasn&apos;t joined SpaceGo, so the photos, prices and details are samples.
-          </p>
+            <p>
+              <strong className="font-semibold text-ink">{DIRECTORY_LABEL}.</strong> This is a real{" "}
+              {venueNoun(space.category)} in Kochi, but it can&apos;t be booked here yet. The photos
+              are illustrative, not of this venue.
+            </p>
+            <Button size="sm" variant="outline" className="shrink-0" onClick={() => setAskOpen(true)}>
+              Ask SpaceGo for this space
+            </Button>
+          </div>
         )}
 
         {/* Gallery */}
@@ -245,19 +264,22 @@ export default function SpaceDetailPage({
             <section className="border-b border-line pb-8">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-lg font-semibold text-ink">{categoryNoun(space.category)}</span>
-                {space.owner_name && <span className="text-lg text-ink-muted">hosted by {space.owner_name}</span>}
+                {space.owner_name && !directory && <span className="text-lg text-ink-muted">hosted by {space.owner_name}</span>}
               </div>
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-base text-ink-muted">
-                <li className="flex items-center gap-2">
-                  <Users className="h-5 w-5" aria-hidden="true" />
-                  {capacityLabel(space.category, space.capacity)}
-                </li>
+                {space.capacity > 0 && (
+                  <li className="flex items-center gap-2">
+                    <Users className="h-5 w-5" aria-hidden="true" />
+                    {capacityLabel(space.category, space.capacity)}
+                  </li>
+                )}
                 {space.square_feet > 0 && (
                   <li className="flex items-center gap-2">
                     <Grid2x2 className="h-5 w-5" aria-hidden="true" />
                     {space.square_feet.toLocaleString()} sq ft
                   </li>
                 )}
+                {!directory && (
                 <li className="flex items-center gap-2">
                   {space.instant_book ? (
                     <>
@@ -271,19 +293,34 @@ export default function SpaceDetailPage({
                     </>
                   )}
                 </li>
+                )}
               </ul>
               <div className="mt-4">
-                {/* Demo listings never show a verification badge or tier. */}
-                {space.is_demo ? <Badge variant="neutral">Demo</Badge> : <VerificationBadge level={space.verification_level} />}
+                {/* Directory listings never show a verification badge or tier. */}
+                {directory ? <Badge variant="neutral">{DIRECTORY_LABEL}</Badge> : <VerificationBadge level={space.verification_level} />}
               </div>
             </section>
 
-            {(space.headline || space.description) && (
+            {(space.headline || description) && (
               <section aria-labelledby="about-heading">
                 <h2 id="about-heading" className="text-xl font-semibold text-ink">About this space</h2>
                 {space.headline && <p className="mt-3 break-words text-base font-medium text-ink">{space.headline}</p>}
-                {space.description && (
-                  <p className="mt-2 whitespace-pre-line break-words text-base leading-relaxed text-ink-muted">{space.description}</p>
+                {description && (
+                  <p className="mt-2 whitespace-pre-line break-words text-base leading-relaxed text-ink-muted">{description}</p>
+                )}
+                {source && (
+                  <p className="mt-3 text-sm">
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1 rounded-sm font-medium text-accent hover:underline"
+                    >
+                      Where these details come from ({source.host})
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </p>
                 )}
               </section>
             )}
@@ -303,12 +340,13 @@ export default function SpaceDetailPage({
               </section>
             )}
 
-            {!space.is_demo && <ReviewDetails space={space} />}
+            {!directory && <ReviewDetails space={space} />}
 
             <SpaceLocationSection space={space} />
 
-            {!space.is_demo && <SpaceReviews space={space} />}
+            {!directory && <SpaceReviews space={space} />}
 
+            {!directory && (
             <section aria-labelledby="hours-heading">
               <h2 id="hours-heading" className="text-xl font-semibold text-ink">Opening hours and rules</h2>
               {space.operating_hours.open && space.operating_hours.close ? (
@@ -330,7 +368,9 @@ export default function SpaceDetailPage({
                 </ul>
               )}
             </section>
+            )}
 
+            {!directory && (
             <section aria-labelledby="host-heading" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5">
               {space.owner_avatar ? (
                 <SafeImage
@@ -355,6 +395,7 @@ export default function SpaceDetailPage({
                 <p className="text-sm text-ink-muted">You can add questions for the host to your booking request.</p>
               </div>
             </section>
+            )}
 
             <div className="-mt-4">
               <ReportListing
@@ -365,19 +406,35 @@ export default function SpaceDetailPage({
           </div>
 
           <div>
-            <BookingPanel
-              space={space}
-              prefill={prefill}
-              onSignInRequired={() =>
-                // Keep the filled-in booking (date, time, length, people) through sign-in.
-                router.push(`/auth/login?redirect=${encodeURIComponent(`/spaces/${space.id}${window.location.search}`)}`)
-              }
-            />
+            {directory ? (
+              <DirectoryPanel space={space} onAsk={() => setAskOpen(true)} />
+            ) : (
+              <BookingPanel
+                space={space}
+                prefill={prefill}
+                onSignInRequired={() =>
+                  // Keep the filled-in booking (date, time, length, people) through sign-in.
+                  router.push(`/auth/login?redirect=${encodeURIComponent(`/spaces/${space.id}${window.location.search}`)}`)
+                }
+              />
+            )}
           </div>
         </div>
       </main>
 
-      <MobileBookingBar space={space} />
+      <MobileBookingBar space={space} onAsk={directory ? () => setAskOpen(true) : undefined} />
+
+      {directory && (
+        <DemandRequestModal
+          isOpen={askOpen}
+          onClose={() => setAskOpen(false)}
+          defaultLocation={space.location.landmark || space.location.city}
+          defaultCategory={space.category}
+          defaultNotes={`Please bring ${space.title} (${space.location.landmark || space.location.city}) to SpaceGo.`}
+          title="Ask SpaceGo for this space"
+          description={`${space.title} isn't on SpaceGo yet. Tell us what you need and we'll invite the venue to list it. We'll email you when it can be booked.`}
+        />
+      )}
 
       {/* Gallery lightbox */}
       <Modal isOpen={galleryIndex !== null} onClose={() => setGalleryIndex(null)} title={space.title} maxWidth="4xl">
@@ -531,7 +588,7 @@ function ReviewDetails({ space }: { space: Space }) {
  * Phones and tablets: the booking panel sits below the details, so keep the
  * price and a way to it on screen. Hidden while the panel itself is in view.
  */
-function MobileBookingBar({ space }: { space: Space }) {
+function MobileBookingBar({ space, onAsk }: { space: Space; onAsk?: () => void }) {
   const [panelVisible, setPanelVisible] = useState(false);
   const price = headlinePrice(space);
 
@@ -557,6 +614,18 @@ function MobileBookingBar({ space }: { space: Space }) {
         aria-hidden={panelVisible}
       >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+          {onAsk ? (
+            <>
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-ink">{DIRECTORY_LABEL}</p>
+                <p className="truncate text-sm text-ink-muted">Can&apos;t be booked here yet</p>
+              </div>
+              <Button size="lg" onClick={onAsk} tabIndex={panelVisible ? -1 : undefined}>
+                Ask for this space
+              </Button>
+            </>
+          ) : (
+          <>
           <div className="min-w-0">
             {price ? (
               <p className="text-base text-ink">
@@ -573,9 +642,47 @@ function MobileBookingBar({ space }: { space: Space }) {
           <a href="#book" tabIndex={panelVisible ? -1 : undefined} className={buttonClasses({ size: "lg" })}>
             {space.instant_book ? "Book now" : "Request to book"}
           </a>
+          </>
+          )}
         </div>
       </div>
     </>
+  );
+}
+
+/** Directory listings: no booking form, a way to ask SpaceGo for the venue instead. */
+function DirectoryPanel({ space, onAsk }: { space: Space; onAsk: () => void }) {
+  return (
+    <aside
+      id="book"
+      aria-labelledby="directory-heading"
+      className="scroll-mt-24 rounded-lg border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-24"
+    >
+      <Badge variant="neutral">{DIRECTORY_LABEL}</Badge>
+      <h2 id="directory-heading" className="mt-3 font-display text-2xl leading-tight text-ink">
+        Want to use {space.title}?
+      </h2>
+      <p className="mt-2 text-base text-ink-muted">
+        This venue hasn&apos;t joined SpaceGo yet, so there are no prices or bookings here. Ask for it and we&apos;ll
+        invite the venue to list it. We&apos;ll email you when you can book.
+      </p>
+      <Button className="mt-5 w-full" size="lg" onClick={onAsk}>
+        Ask SpaceGo for this space
+      </Button>
+      <Link
+        href={`/spaces?category=${space.category}`}
+        className="mt-3 flex min-h-11 items-center justify-center rounded-sm text-sm font-medium text-accent hover:underline"
+      >
+        See more {categoryLabel(space.category).toLowerCase()}
+      </Link>
+      <p className="mt-4 border-t border-line pt-4 text-sm text-ink-muted">
+        Own or manage this venue?{" "}
+        <Link href="/owner/spaces/new" className="font-medium text-accent hover:underline">
+          List it on SpaceGo
+        </Link>{" "}
+        and take bookings directly.
+      </p>
+    </aside>
   );
 }
 
@@ -839,9 +946,6 @@ function BookingPanel({
               : "The host reviews your request before it's confirmed. The final price is calculated by SpaceGo when you book. No payment is taken on SpaceGo."}
           </p>
           <CancellationNote policy={space.cancellation_policy} />
-          {space.is_demo && (
-            <p className="text-sm font-medium text-ink">Demo booking: nothing is sent to the venue.</p>
-          )}
         </form>
       </aside>
 

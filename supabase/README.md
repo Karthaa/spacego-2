@@ -55,6 +55,7 @@ then production, each as one transaction:
 | `20261208_spacego_rate_limits.sql` | Rate limits on enquiries, search logging, booking requests and property requests | **not yet** | **not yet** |
 | `20261209_spacego_space_busy_slots.sql` | Public read-only calendar of confirmed booking times for one published space (no guest details), for the MCP server and the listing page | **not yet** | **not yet** |
 | `20261210_spacego_cancellation_policy.sql` | Each listing's cancellation policy (flexible, moderate, strict or null) in the public read model | **not yet** | **not yet** |
+| `20261211_spacego_directory_listings.sql` | Directory listings ("Not on SpaceGo yet", `is_demo`): only admins add them, they may leave prices, capacity and size empty, and bookings for them are refused | **not yet** | **not yet** |
 
 The dates come from the session reports in `docs/history/` and the checks run
 when each was applied. `tooling/sql/bundle.mjs` can join several files into
@@ -84,7 +85,23 @@ service role:
 UPDATE public.profiles SET role = 'admin' WHERE email = 'ops@example.com';
 ```
 
-## Demo listings (test site only)
+## Directory listings: real venues, "Not on SpaceGo yet"
+
+`directory/kochi_directory_listings.sql` adds 64 real Kochi venues (39 coworking
+spaces, 8 auditoriums, 8 event venues, 9 car parks) to production and the test
+site as directory listings. The site shows each one's name, type, area, map area
+and source, with "Not on SpaceGo yet" and an "Ask SpaceGo for this space" button
+instead of prices and a booking form. Nothing is invented: no prices, hours,
+amenities or ratings, capacity only where the source gives one, and the photos
+are generic and captioned as illustrative. The pages are `noindex` and left out
+of the sitemap. It needs `20261211` first. On the test site it also archives the
+older `demo-real-*` demo listings that it replaces. It runs as one transaction,
+and re-running it skips listings that already exist.
+
+`node tooling/sql/bundle.mjs migrations 20261207 20261211` plus this script, in
+one transaction, is what to run on a project that hasn't had 20261207 onwards.
+
+## Demo listings (test site only, replaced by the directory)
 
 `demo/demo_listings_staging.sql` adds 51 demo listings to the test site
 (SpaceGo-Staging), each based on a real Kochi place: 39 coworking spaces,
@@ -210,7 +227,7 @@ done
 migration. It also warns about any `SECURITY DEFINER` function without a fixed
 `search_path` that was created outside these migrations.
 
-`cancellation_policy_test.sql` checks `20261210`. `space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
+`directory_listings_test.sql` checks `20261211`. `cancellation_policy_test.sql` checks `20261210`. `space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
 transaction, so for the second or so it runs, other requests that hit the same
 counters wait for it.
 

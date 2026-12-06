@@ -64,8 +64,12 @@ interface DemoSeed {
   photos: string[];
   instant?: boolean;
   created: string;
-  /** Based on a real Kochi place that has not joined SpaceGo (shown as a demo listing). */
-  realPlace?: boolean;
+  /**
+   * A real Kochi place that has not joined SpaceGo: shown as a directory
+   * listing ("Not on SpaceGo yet") with no prices, capacity or booking.
+   * `source` is the public page its details come from.
+   */
+  realPlace?: { source: string };
 }
 
 const KOCHI_SEEDS: DemoSeed[] = [
@@ -125,23 +129,42 @@ const KOCHI_SEEDS: DemoSeed[] = [
     amenities: ["High-speed Wi-Fi", "Air conditioning", "Display screen"],
     photos: ["photo-1517048676732-d65bc937f952"], instant: true, created: "2026-11-02T09:00:00Z",
   },
-  // Demo listings based on real Kochi places. The places have not joined
-  // SpaceGo: prices, photos and details are samples (is_demo).
+  // Real Kochi places that haven't joined SpaceGo (directory listings, is_demo).
   {
     id: "demo-kochi-9", title: "Vyttila Mobility Hub parking", category: "parking", area: "Vyttila",
-    lat: 9.96847, lng: 76.32194, capacity: 120, sqft: 30000,
-    pricing: { hourly: 20, daily: 100, monthly: 1500 },
-    amenities: ["CCTV", "Two-wheeler bays", "Near bus terminal"],
-    photos: ["photo-1506521781263-d8422e82f27a"], created: "2026-11-01T09:00:00Z", realPlace: true,
+    lat: 9.96847, lng: 76.32194, capacity: 0, sqft: 0, pricing: {}, amenities: [],
+    photos: ["photo-1506521781263-d8422e82f27a"], created: "2026-11-01T09:00:00Z",
+    realPlace: { source: "https://www.openstreetmap.org/?mlat=9.96847&mlon=76.32194#map=17/9.96847/76.32194" },
   },
   {
     id: "demo-kochi-10", title: "Ernakulam Town Hall", category: "auditorium", area: "Ernakulam North",
-    lat: 9.99121, lng: 76.28844, capacity: 800, sqft: 9000,
+    lat: 9.99121, lng: 76.28844, capacity: 0, sqft: 0, pricing: {}, amenities: [],
+    photos: ["photo-1540575467063-178a50c2df87"], created: "2026-10-30T09:00:00Z",
+    realPlace: { source: "https://www.openstreetmap.org/?mlat=9.99121&mlon=76.28844#map=17/9.99121/76.28844" },
+  },
+  // Made-up sample hall and car park, so whole-venue and per-vehicle pricing can be tried locally.
+  {
+    id: "demo-kochi-11", title: "Kadavanthra Sample Hall", category: "auditorium", area: "Kadavanthra",
+    lat: 9.9667, lng: 76.2995, capacity: 800, sqft: 9000,
     pricing: { daily: 25000 },
     amenities: ["Stage", "Sound system", "Air conditioning", "Parking"],
-    photos: ["photo-1540575467063-178a50c2df87"], created: "2026-10-30T09:00:00Z", realPlace: true,
+    photos: ["photo-1540575467063-178a50c2df87"], created: "2026-10-29T09:00:00Z",
+  },
+  {
+    id: "demo-kochi-12", title: "Kaloor Sample Car Park", category: "parking", area: "Kaloor",
+    lat: 9.9975, lng: 76.2990, capacity: 120, sqft: 30000,
+    pricing: { hourly: 20, daily: 100, monthly: 1500 },
+    amenities: ["CCTV", "Two-wheeler bays"],
+    photos: ["photo-1506521781263-d8422e82f27a"], created: "2026-10-28T09:00:00Z",
   },
 ];
+
+const VENUE_NOUN: Partial<Record<Space["category"], string>> = {
+  coworking: "coworking space",
+  event_space: "event venue",
+  auditorium: "auditorium",
+  parking: "car park",
+};
 
 export const DEMO_KOCHI_SPACES: Space[] = KOCHI_SEEDS.map((seed) => ({
   id: seed.id,
@@ -149,24 +172,32 @@ export const DEMO_KOCHI_SPACES: Space[] = KOCHI_SEEDS.map((seed) => ({
   slug: seed.id,
   category: seed.category,
   headline: seed.realPlace
-    ? `Demo listing based on a real place in ${seed.area}`
+    ? `${(VENUE_NOUN[seed.category] ?? "space").replace(/^./, (c) => c.toUpperCase())} in ${seed.area}, Kochi`
     : `Sample listing in ${seed.area} for the local demo`,
   description: seed.realPlace
-    ? "Demo listing for SpaceGo's local demo mode, based on a real Kochi place that has not joined SpaceGo. The photos, prices and details are samples and it cannot be booked for real."
+    ? [
+        `${seed.title} is ${/^[aeiou]/.test(VENUE_NOUN[seed.category] ?? "") ? "an" : "a"} ${VENUE_NOUN[seed.category] ?? "space"} in Kochi (${seed.area}).`,
+        "It isn't on SpaceGo yet, so you can't book it here. Ask SpaceGo for this space and we'll invite the venue to list it with its real prices and availability.",
+        "The photos are illustrative, not of this venue.",
+        `Details from: ${seed.realPlace.source}`,
+      ].join("\n\n")
     : "Sample listing for SpaceGo's local demo mode. It is not a real workspace and cannot be booked for real. It exists so location search and the map can be tried without a database.",
   location: {
     city: "Kochi",
-    address: `Sample address, ${seed.area}`,
+    address: seed.realPlace ? seed.area : `Sample address, ${seed.area}`,
     state: "Kerala",
     country: "India",
     coordinates: { lat: seed.lat, lng: seed.lng },
     landmark: seed.area,
+    ...(seed.realPlace ? { address_visibility: "exact" as const } : {}),
   },
   capacity: seed.capacity,
   square_feet: seed.sqft,
   pricing: { ...seed.pricing, currency: "INR" },
   amenities: seed.amenities,
-  operating_hours: { open: "09:00", close: "19:00", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] },
+  operating_hours: seed.realPlace
+    ? { open: "", close: "", days: [] }
+    : { open: "09:00", close: "19:00", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] },
   house_rules: [],
   verification_level: "listed",
   passport: {
@@ -181,9 +212,13 @@ export const DEMO_KOCHI_SPACES: Space[] = KOCHI_SEEDS.map((seed) => ({
     renewal_date: "",
     notes: "",
   },
-  images: seed.photos.map((photo, i) => ({ url: img(photo), caption: `${seed.title} (sample photo)`, is_cover: i === 0 })),
+  images: seed.photos.map((photo, i) => ({
+    url: img(photo),
+    caption: seed.realPlace ? `Illustrative photo, not of ${seed.title}` : `${seed.title} (sample photo)`,
+    is_cover: i === 0,
+  })),
   owner_id: "user-owner-1",
-  owner_name: "Demo host",
+  owner_name: seed.realPlace ? "SpaceGo directory" : "Demo host",
   owner_avatar: "",
   status: "published",
   rating: 0,

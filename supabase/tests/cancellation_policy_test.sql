@@ -20,7 +20,7 @@ INSERT INTO public.spacego_spaces (id, data)
 SELECT v.id, jsonb_build_object(
     'id', v.id, 'owner_id', '00000000-0000-4000-8000-0000000fc002',
     'title', 'Cancellation ' || v.id, 'slug', v.id, 'category', 'meeting_room', 'status', 'published',
-    'capacity', 8, 'pricing', jsonb_build_object('hourly', 500, 'currency', 'INR'),
+    'capacity', 8, 'square_feet', 300, 'pricing', jsonb_build_object('hourly', 500, 'currency', 'INR'),
     'location', jsonb_build_object('city', 'Kochi', 'address', '1 Test Road', 'country', 'India',
       'coordinates', jsonb_build_object('lat', 9.99, 'lng', 76.30)))
   || CASE WHEN v.policy IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('cancellation_policy', v.policy) END

@@ -40,6 +40,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       title: space.title,
       description,
       alternates: { canonical: path },
+      // Directory listings are real venues that haven't joined SpaceGo: keep them out of search results.
+      ...(space.isDemo ? { robots: { index: false, follow: true } } : {}),
       openGraph: {
         type: "website",
         siteName: "SpaceGo",

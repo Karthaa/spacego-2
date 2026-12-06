@@ -112,13 +112,19 @@ DECLARE
   b jsonb;
 BEGIN
   PERFORM pg_temp.act_as('00000000-0000-4000-8000-0000000f7003');
-  b := public.spacego_create_booking('zz-nt-parking', t0, t0 + interval '3 hours', 'hourly', 3, 1);
-  IF b IS NULL THEN
-    RAISE EXCEPTION 'booking the parking listing returned nothing';
-  END IF;
-  IF b::text NOT LIKE '%parking%' THEN
-    RAISE EXCEPTION 'booking should record the parking category: %', b;
-  END IF;
+  -- zz-nt-parking is marked is_demo, which since 20261211 makes it a directory
+  -- listing ("Not on SpaceGo yet") that can't be booked. Whole-venue and parking
+  -- bookings are covered by whole_venue_pricing_test.sql.
+  BEGIN
+    b := public.spacego_create_booking('zz-nt-parking', t0, t0 + interval '3 hours', 'hourly', 3, 1);
+    IF to_regprocedure('public.spacego_is_directory_listing(jsonb)') IS NOT NULL THEN
+      RAISE EXCEPTION 'booking a directory listing should be refused';
+    END IF;
+  EXCEPTION WHEN invalid_parameter_value THEN
+    IF SQLERRM NOT LIKE '%not on SpaceGo yet%' THEN
+      RAISE;
+    END IF;
+  END;
 
   b := public.spacego_create_booking('zz-nt-hall', t0, t0 + interval '1 day', 'daily', 1, 200);
   IF b IS NULL THEN
