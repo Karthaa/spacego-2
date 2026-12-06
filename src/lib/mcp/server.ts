@@ -39,7 +39,7 @@ How to help someone book:
 3. check_availability for their date and time. Times are local time in Kochi (IST, UTC+05:30).
 4. create_booking_link. Give the person the link: they sign in to SpaceGo there and send the request themselves. Nothing is booked until they do.
 
-Rules: prices are in the listing's currency (usually INR) and include a 10% SpaceGo service fee in the total. Locations are approximate (about 500 m) and the street address is shared after the host confirms. Only say a space was checked by SpaceGo when checked_by_spacego is true. Listings marked sample_listing are examples, not real spaces.`;
+Rules: prices are in the listing's currency (usually INR) and include a 10% SpaceGo service fee in the total. Locations are approximate (about 500 m) and the street address is shared after the host confirms. Only say a space was checked by SpaceGo when checked_by_spacego is true. Listings with not_on_spacego_yet are real venues that haven't joined SpaceGo: they have no prices and can't be booked, so give the person the listing's url, where they can ask SpaceGo to bring the venue on board.`;
 
 function ok(data: unknown, text?: string): CallToolResult {
   return {
@@ -95,10 +95,16 @@ interface SlotCheck {
   quote: ReturnType<typeof quote>;
 }
 
+/** A directory listing: a real venue that hasn't joined SpaceGo and can't be booked. */
+function notOnSpaceGo(space: PublicSpace): string {
+  return `${space.title} isn't on SpaceGo yet, so it has no prices and can't be booked. Give the person ${spaceUrl(space)}, where they can ask SpaceGo to bring it on board, or search for a bookable space nearby.`;
+}
+
 /** Everything the database would refuse, checked before the person is sent to book. */
 async function checkSlot(input: SlotInput): Promise<SlotCheck | string> {
   const space = await getSpace(input.space_id);
   if (!space) return "No published space has that id. Use search_spaces to find one.";
+  if (space.is_demo) return notOnSpaceGo(space);
 
   const start = parseStart(input.start, space.operating_hours);
   if (!start) return 'Use a start like "2026-12-05T10:00" (local time in Kochi).';
@@ -139,7 +145,6 @@ async function checkSlot(input: SlotInput): Promise<SlotCheck | string> {
   }
   if (problems.length > 0) available = false;
   if (available && !space.instant_book) notes.push("The host confirms each request, usually by email.");
-  if (space.is_demo) notes.push("This is a sample listing, not a real space.");
 
   return { space, start, end, available, problems, notes, quote: q };
 }
@@ -181,7 +186,7 @@ export function createSpaceGoMcpServer(): McpServer {
     {
       title: "Search spaces",
       description:
-        "Find bookable spaces near an area in Kochi (or by coordinates). Returns up to 20 published listings with prices, capacity, distance and a link.",
+        "Find spaces near an area in Kochi (or by coordinates). Returns up to 20 published listings with prices, capacity, distance and a link. Listings with not_on_spacego_yet can't be booked yet.",
       inputSchema: {
         area: z.string().min(2).max(120).optional().describe('An area or landmark, for example "Kakkanad", "Infopark", "MG Road, Kochi".'),
         latitude: z.number().min(-85).max(85).optional(),
@@ -334,6 +339,7 @@ export function createSpaceGoMcpServer(): McpServer {
       guarded(async () => {
         const space = await getSpace(space_id);
         if (!space) return fail("No published space has that id. Use search_spaces to find one.");
+        if (space.is_demo) return fail(notOnSpaceGo(space));
         const q = quote(space.category, space.pricing, duration_type, units, people);
         if (!q) {
           const priced = pricedDurations(space.pricing);

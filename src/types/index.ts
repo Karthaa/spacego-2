@@ -119,9 +119,10 @@ export interface Space {
   /** The host's cancellation policy; absent means "ask the host". */
   cancellation_policy?: "flexible" | "moderate" | "strict";
   /**
-   * Demo listing based on a real place that has not joined SpaceGo (test site
-   * only). Shown with a "Demo" pill and a note; never with a verification
-   * badge, tier, rating or reviews.
+   * Directory listing: a real venue that has not joined SpaceGo. Shown as
+   * "Not on SpaceGo yet" with no prices or booking form (the database refuses
+   * bookings for it); never with a verification badge, tier, rating or reviews.
+   * See src/lib/directory.ts.
    */
   is_demo?: boolean;
   created_at: string;

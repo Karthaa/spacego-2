@@ -13,6 +13,7 @@ import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { capacityUnit, categoryNoun } from "@/lib/categories";
 import { isWholeVenue } from "@/lib/pricing";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { DIRECTORY_LABEL, isDirectoryListing, shortPlace } from "@/lib/directory";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80";
@@ -59,7 +60,8 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
   const images = space.images && space.images.length > 0 ? space.images : [{ url: FALLBACK_IMAGE, caption: "" }];
   const price = headlinePrice(space);
   const href = `/spaces/${space.id}`;
-  const place = [space.location.city, space.location.country].filter(Boolean).join(", ");
+  const place = shortPlace(space);
+  const directory = isDirectoryListing(space);
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -89,8 +91,8 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
     setImageIndex((prev) => (prev + delta + images.length) % images.length);
   };
 
-  // Demo listings never show a verification tier.
-  const tier = space.is_demo ? undefined : TIER_LABEL[space.verification_level];
+  // Directory listings never show a verification tier.
+  const tier = directory ? undefined : TIER_LABEL[space.verification_level];
 
   return (
     <article
@@ -153,10 +155,10 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
         </button>
 
         {/* One on-photo fact, white pill (always light, it sits on photography).
-            "Demo" wins over Instant Book: it is the fact that matters most. */}
-        {space.is_demo ? (
+            "Not on SpaceGo yet" wins over Instant Book: it is the fact that matters most. */}
+        {directory ? (
           <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-[#ffffff]/95 px-2.5 py-1 text-xs font-semibold text-neutral-900 shadow-sm">
-            Demo
+            {DIRECTORY_LABEL}
           </span>
         ) : space.instant_book && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#ffffff]/95 px-2.5 py-1 text-xs font-semibold text-neutral-900 shadow-sm">
@@ -202,7 +204,9 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
 
         <div className="mt-2 flex items-baseline justify-between gap-3">
           <p className="text-base text-ink">
-            {price ? (
+            {directory ? (
+              <span className="text-sm text-ink-muted">Ask SpaceGo to bring it on board</span>
+            ) : price ? (
               <>
                 <span className="font-semibold tabular-nums">{formatCurrency(price.amount, space.pricing.currency)}</span>
                 <span className="text-sm text-ink-muted"> / {price.unit}{isWholeVenue(space.category) ? ", whole venue" : ""}</span>
@@ -211,12 +215,14 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
               <span className="text-ink-muted">Price on request</span>
             )}
           </p>
-          <p className="flex shrink-0 items-center gap-1 text-sm text-ink-muted">
-            <Users className="h-4 w-4" aria-hidden="true" />
-            {space.category !== "auditorium" && <span className="sr-only">Up to</span>}
-            {space.capacity}
-            <span className="sr-only">{capacityUnit(space.category, space.capacity)}</span>
-          </p>
+          {space.capacity > 0 && (
+            <p className="flex shrink-0 items-center gap-1 text-sm text-ink-muted">
+              <Users className="h-4 w-4" aria-hidden="true" />
+              {space.category !== "auditorium" && <span className="sr-only">Up to</span>}
+              {space.capacity}
+              <span className="sr-only">{capacityUnit(space.category, space.capacity)}</span>
+            </p>
+          )}
         </div>
       </div>
     </article>

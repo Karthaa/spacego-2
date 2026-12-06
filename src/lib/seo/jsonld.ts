@@ -58,7 +58,8 @@ export function spaceJsonLd(space: PublicSpaceSummary, origin: string): JsonLd[]
     description: space.headline || space.description || undefined,
     address,
   };
-  if (space.images.length > 0) place.image = space.images;
+  // Directory listings use illustrative photos, not photos of the venue.
+  if (space.images.length > 0 && !space.isDemo) place.image = space.images;
   if (space.capacity > 0) place.maximumAttendeeCapacity = space.capacity;
   if (space.category) place.additionalType = categoryLabel(space.category);
   if (!space.isDemo && space.reviewCount > 0 && space.rating > 0) {

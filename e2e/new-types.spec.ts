@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 // Demo mode (no Supabase env). demo-kochi-9 (parking) and demo-kochi-10
-// (auditorium) are local demo listings based on real Kochi places (is_demo).
+// (auditorium) are real Kochi places shown as directory listings ("Not on
+// SpaceGo yet", is_demo). demo-kochi-11 (hall) and demo-kochi-12 (car park)
+// are made-up sample listings with prices.
 
 test("home shows tiles for every type, including Parking and Auditoriums", async ({ page }) => {
   await page.goto("/");
@@ -20,13 +22,15 @@ test("home shows tiles for every type, including Parking and Auditoriums", async
   }
 });
 
-test("parking filter on /spaces shows the demo parking listing with a Demo pill", async ({ page }) => {
+test("parking filter on /spaces shows the directory car park as Not on SpaceGo yet", async ({ page }) => {
   await page.goto("/spaces");
   await page.getByRole("button", { name: "Parking", exact: true }).click();
   const card = page.locator("article", { hasText: "Vyttila Mobility Hub parking" });
   await expect(card).toBeVisible();
-  await expect(card.getByText("Demo", { exact: true })).toBeVisible();
+  await expect(card.getByText("Not on SpaceGo yet", { exact: true })).toBeVisible();
   await expect(card.getByText("Parking", { exact: true })).toBeVisible();
+  await expect(card.getByText("Vyttila, Kochi")).toBeVisible();
+  await expect(card.getByText(/₹/)).toHaveCount(0);
   await expect(page.locator("article", { hasText: "Ernakulam Town Hall" })).toHaveCount(0);
 });
 
@@ -35,33 +39,50 @@ test("auditorium filter works on /discover", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   const card = page.locator("article", { hasText: "Ernakulam Town Hall" });
   await expect(card).toBeVisible();
-  await expect(card.getByText("Demo", { exact: true })).toBeVisible();
+  await expect(card.getByText("Not on SpaceGo yet", { exact: true })).toBeVisible();
   await expect(page.locator("article", { hasText: "Vyttila Mobility Hub parking" })).toHaveCount(0);
 });
 
-test("demo listing page shows the demo note and no verification, rating or reviews", async ({ page }) => {
+test("a directory listing can't be booked: no prices, no form, an Ask button instead", async ({ page }) => {
   await page.goto("/spaces/demo-kochi-10");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ernakulam Town Hall");
-  await expect(page.getByRole("note").filter({ hasText: "Demo listing based on a real Kochi place" })).toContainText(
-    "The venue hasn't joined SpaceGo, so the photos, prices and details are samples."
+  await expect(page.getByRole("note").filter({ hasText: "Not on SpaceGo yet." })).toContainText(
+    "This is a real auditorium in Kochi, but it can't be booked here yet."
   );
-  await expect(page.getByText("800 seats")).toBeVisible();
-  await expect(page.getByText("Demo booking: nothing is sent to the venue.")).toBeVisible();
   const main = page.locator("main");
+  await expect(main.getByText(/₹/)).toHaveCount(0);
+  await expect(main.getByRole("button", { name: /Book now|Request to book|Send request/ })).toHaveCount(0);
   await expect(main.getByText(/Reviewed by SpaceGo|SpaceGo Ready|SpaceGo Pro|New listing/)).toHaveCount(0);
-  await expect(main.getByRole("heading", { name: /What SpaceGo checked|Reviews/i })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: /What SpaceGo checked|Reviews|Opening hours|Hosted by/i })).toHaveCount(0);
+  await expect(main.getByRole("link", { name: /Where these details come from \(openstreetmap\.org\)/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.openstreetmap\.org\//
+  );
+
+  await page.getByRole("complementary").getByRole("button", { name: "Ask SpaceGo for this space" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ask SpaceGo for this space" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("City or area")).toHaveValue("Ernakulam North");
+  await expect(dialog.getByRole("textbox", { name: /Requirements/ })).toHaveValue(/Please bring Ernakulam Town Hall/);
+});
+
+test("directory listing pages are kept out of search results", async ({ page }) => {
+  await page.goto("/spaces/demo-kochi-10");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await page.goto("/spaces/space-1");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 
 test("parking capacity reads as vehicles", async ({ page }) => {
-  await page.goto("/spaces/demo-kochi-9");
+  await page.goto("/spaces/demo-kochi-12");
   await expect(page.getByText("Up to 120 vehicles")).toBeVisible();
   await expect(page.getByLabel("Vehicles")).toBeVisible();
 });
 
-test("a regular listing is not marked as a demo", async ({ page }) => {
+test("a regular listing is not marked as a directory listing", async ({ page }) => {
   await page.goto("/spaces/space-1");
-  await expect(page.getByText(/Demo listing based on a real Kochi place/)).toHaveCount(0);
-  await expect(page.getByText("Demo booking: nothing is sent to the venue.")).toHaveCount(0);
+  await expect(page.getByText("Not on SpaceGo yet")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ask SpaceGo for this space" })).toHaveCount(0);
 });
 
 test("footer links to the new types, and the local build has no test-site banner", async ({ page }) => {
@@ -80,7 +101,7 @@ function totalRow(page: import("@playwright/test").Page) {
 }
 
 test("a hall is priced for the whole venue, whatever the guest count", async ({ page }) => {
-  await page.goto("/spaces/demo-kochi-10"); // Ernakulam Town Hall: 25,000 a day
+  await page.goto("/spaces/demo-kochi-11"); // Kadavanthra Sample Hall: 25,000 a day
   await expect(page.getByText("/ day, whole venue").first()).toBeVisible();
   await page.getByRole("spinbutton", { name: "Guests" }).fill("200");
   await expect(page.getByText(/× 1 day, whole venue/)).toBeVisible();
@@ -88,7 +109,7 @@ test("a hall is priced for the whole venue, whatever the guest count", async ({ 
 });
 
 test("parking is priced per vehicle", async ({ page }) => {
-  await page.goto("/spaces/demo-kochi-9"); // Vyttila Mobility Hub parking: 20 an hour
+  await page.goto("/spaces/demo-kochi-12"); // Kaloor Sample Car Park: 20 an hour
   await page.getByLabel("Booking length").selectOption("hourly");
   await page.getByRole("spinbutton", { name: "Hours" }).fill("3");
   await page.getByRole("spinbutton", { name: "Vehicles" }).fill("2");

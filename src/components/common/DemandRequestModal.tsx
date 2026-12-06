@@ -9,13 +9,17 @@ import { CATEGORIES, categoryNoun } from "@/lib/categories";
 import { SpaceGoStore } from "@/lib/data/store";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/context/AuthContext";
-import { MapPin, Users, Calendar, DollarSign } from "lucide-react";
+import { MapPin, Users, Calendar, IndianRupee } from "lucide-react";
 
 interface DemandRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultLocation?: string;
   defaultCategory?: WorkspaceCategory | "all";
+  /** Pre-filled notes, e.g. naming the venue someone asked for. */
+  defaultNotes?: string;
+  title?: string;
+  description?: string;
 }
 
 export function DemandRequestModal({
@@ -23,6 +27,9 @@ export function DemandRequestModal({
   onClose,
   defaultLocation = "",
   defaultCategory = "all",
+  defaultNotes = "",
+  title = "Request a workspace",
+  description = "Can't find a suitable space? Tell us what you need and where. The SpaceGo team uses these requests when deciding which spaces to bring onto SpaceGo.",
 }: DemandRequestModalProps) {
   const { success, error } = useToast();
   const { user } = useAuth();
@@ -34,7 +41,7 @@ export function DemandRequestModal({
   const [seats, setSeats] = useState(4);
   const [startDate, setStartDate] = useState("");
   const [budget, setBudget] = useState("");
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(defaultNotes);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -87,8 +94,8 @@ export function DemandRequestModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Request a workspace"
-      description="Can't find a suitable space? Tell us what you need and where. The SpaceGo team uses these requests when deciding which spaces to bring onto SpaceGo."
+      title={title}
+      description={description}
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -123,7 +130,7 @@ export function DemandRequestModal({
             required
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder="e.g. Kochi or Austin downtown"
+            placeholder="e.g. Kakkanad, Kochi"
             leftIcon={<MapPin aria-hidden="true" />}
           />
         </div>
@@ -165,8 +172,8 @@ export function DemandRequestModal({
           label="Budget (optional)"
           value={budget}
           onChange={(e) => setBudget(e.target.value)}
-          placeholder="e.g. $1,200 per month or $50 per day"
-          leftIcon={<DollarSign aria-hidden="true" />}
+          placeholder="e.g. ₹8,000 a month or ₹500 a day"
+          leftIcon={<IndianRupee aria-hidden="true" />}
         />
 
         <Textarea

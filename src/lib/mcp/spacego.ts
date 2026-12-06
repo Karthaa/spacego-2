@@ -237,7 +237,13 @@ export function summarise(space: PublicSpace, extra: { distanceM?: number; revie
     title: space.title,
     type: isCategory(space.category) ? categoryNoun(space.category) : space.category,
     type_id: space.category,
-    area: [space.location.city, space.location.state].filter(Boolean).join(", "),
+    area: [
+      space.location.address_visibility === "exact" ? space.location.landmark : "",
+      space.location.city,
+      space.location.state,
+    ]
+      .filter(Boolean)
+      .join(", "),
     headline: space.headline,
     capacity: space.capacity,
     prices,
@@ -247,7 +253,7 @@ export function summarise(space: PublicSpace, extra: { distanceM?: number; revie
     checked_by_spacego: space.verification_level !== "listed",
     reviews: extra.reviews && extra.reviews.count > 0 ? extra.reviews : { count: 0, average: null },
     ...(extra.distanceM !== undefined ? { distance_km: Math.round(extra.distanceM / 100) / 10 } : {}),
-    ...(space.is_demo ? { sample_listing: true } : {}),
+    ...(space.is_demo ? { not_on_spacego_yet: true, bookable: false } : {}),
     url: spaceUrl(space),
   };
 }
