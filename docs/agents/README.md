@@ -16,6 +16,8 @@ Before building an agent, the task must pass the **three R test**. It must be **
 | Enquiry triage | Sort new "Ask SpaceGo" requests and draft replies and venue outreach | 1, drafts only | [enquiry-triage.md](enquiry-triage.md) |
 | Directory refresh | Re-check the "Not on SpaceGo yet" venues against their sources each month | 1, drafts only (stays there) | [directory-refresh.md](directory-refresh.md) |
 
+**Playbooks:** each agent's step-by-step recipe, decisions, definition-of-done checks and reusable templates live in [`.claude/skills/`](../../.claude/skills/README.md), where Claude Code loads them. There is also a playbook for shipping any change, [`spacego-ship-change`](../../.claude/skills/spacego-ship-change/SKILL.md). Each playbook follows the same loop: write down how the job is done (playbook), save the reusable files (toolbox), and show the evidence for every check before handing off (proof).
+
 **Left to people:** negotiating prices and terms with venues (not rule-based), and one-off setup such as sign-in providers, domains and keys (not repetitive).
 
 **Later:** once these agents are steady, a summary agent can report each Monday what each of them did. It coordinates them and does not replace them.

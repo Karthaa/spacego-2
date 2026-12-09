@@ -10,3 +10,5 @@
 | **Scope** | In: checking and drafting updates for existing venues. It may suggest new venues with sources as a separate list. Out: changing or archiving listings, which a person decides and runs. |
 | **Trust stage** | **1, drafts only, permanently.** A person reviews the SQL, runs it on the test site, checks the site, then runs it on production. |
 | **Self-check** | Every change has a source link that was actually opened. "Possibly closed" needs two signals, such as a dead page plus a map listing marked closed. The SQL is idempotent, touches only the listed venues, and keeps `is_demo = true`. |
+
+Playbook, decisions, checks and templates: [`.claude/skills/spacego-directory-refresh/SKILL.md`](../../.claude/skills/spacego-directory-refresh/SKILL.md).

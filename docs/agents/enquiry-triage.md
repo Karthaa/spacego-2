@@ -10,3 +10,5 @@
 | **Scope** | In: sorting, matching and drafting. Out: pricing negotiation and anything involving money, which goes to a person. |
 | **Trust stage** | **1, drafts only.** Promotion to stage 2 (marking a request "Contacted" after a person sends the reply) comes after two weeks of drafts sent with few edits. |
 | **Self-check** | Each suggested space actually matches the type and area and has the capacity. Links open. Reply drafts promise no price, date or availability the listing doesn't show. Contact details stay in the report and never go into a URL or a public place. |
+
+Playbook, decisions, checks and templates: [`.claude/skills/spacego-enquiry-triage/SKILL.md`](../../.claude/skills/spacego-enquiry-triage/SKILL.md).
