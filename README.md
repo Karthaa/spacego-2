@@ -121,6 +121,7 @@ docs/                 architecture, design system, dated session reports
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): data flow, auth, security layers, environments
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): design tokens and components
+- [docs/agents/](docs/agents/README.md): SpaceGo's AI agents, each with one job, a definition of done and a trust stage
 - [supabase/README.md](supabase/README.md): backend setup, migrations and their order, auth settings
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to make and ship a change
 - [SECURITY.md](SECURITY.md): reporting a vulnerability, handling secrets
