@@ -15,11 +15,11 @@ const FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "SpaceGo does not take payment at present. You see the host's rate and the 10% service fee before you send a request, and you pay the host directly.",
+    a: "SpaceGo doesn't take payment online yet. You see the host's price and the 10% service fee before you book, then pay the host that total at the space or as you agree. If the host cancels, or you cancel in time, you get it all back within 7 days.",
   },
   {
     q: "What if I need to cancel?",
-    a: "Each listing shows the host's cancellation policy next to the price. Flexible is free up to 24 hours before, Moderate up to 3 days before, and Strict up to 7 days before. Where no policy is shown, agree terms with the host before you book.",
+    a: "Each listing shows the host's cancellation policy next to the price. Flexible is free up to 24 hours before, Moderate up to 3 days before, and Strict up to 7 days before. After that the host may keep half (Flexible, Moderate) or all (Strict) of their price, and the service fee is always refunded.",
   },
   {
     q: "Why can't I see the exact address?",
@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "How do I list my space?",
-    a: "Create an account and choose List your space. Add photos, prices, capacity and opening hours, and pick a cancellation policy. SpaceGo reviews every listing before it goes live.",
+    a: "Create an account and choose List your space. Add photos, prices, capacity and opening hours, and pick a cancellation policy. Listing is free and SpaceGo takes 0% brokerage, so you keep your full price. SpaceGo reviews every listing before it goes live.",
   },
 ];
 

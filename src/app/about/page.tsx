@@ -38,8 +38,8 @@ export default function AboutPage() {
           <li>Send a booking request, or book straight away where a space offers Instant Book.</li>
           <li>The host confirms, and you can follow every change on your bookings page.</li>
           <li>
-            SpaceGo does not take payment today. You pay the host directly, at the price shown on the
-            listing.
+            SpaceGo does not take payment online yet. You pay the host the total shown, which includes a
+            10% service fee. See <Link href="/fees">fees, payment and cancellations</Link>.
           </li>
         </ul>
       </section>

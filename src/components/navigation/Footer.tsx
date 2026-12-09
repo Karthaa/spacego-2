@@ -22,6 +22,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/owner/spaces/new", label: "List a ready space" },
       { href: "/activation", label: "Activate an empty property" },
       { href: "/activation/track", label: "Track an activation request" },
+      { href: "/fees", label: "Fees and cancellations" },
       { href: "/owner", label: "Host dashboard" },
     ],
   },

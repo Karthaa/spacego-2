@@ -4,7 +4,7 @@ import React, { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { AddressVisibility, ListingDocument, Space, SpaceImage, SpaceLocation, SpacePricing, WorkspaceCategory } from "@/types";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/Input";
@@ -12,6 +12,9 @@ import dynamic from "next/dynamic";
 import { isValidLatLng, type LatLng } from "@/lib/geo";
 import { CATEGORIES, capacityFieldLabel, categoryNoun } from "@/lib/categories";
 import { CANCELLATION_POLICIES, isCancellationPolicy, type CancellationPolicy } from "@/lib/cancellation";
+import { HOST_SUMMARY, SERVICE_FEE_PERCENT } from "@/lib/host-terms";
+import { bookingPrice } from "@/lib/pricing";
+import { TickList } from "@/components/terms/HostTerms";
 import { PhotoUploader } from "./PhotoUploader";
 import { DocumentUploader } from "./DocumentUploader";
 
@@ -58,6 +61,8 @@ export interface SpaceFormProps {
   mode: "create" | "edit";
   onSubmit: (values: SpaceFormValues) => Promise<{ ok: boolean; error?: string }>;
   submitLabel: string;
+  /** New listings: show the fees and terms, and require the host to agree before submitting. */
+  requireAgreement?: boolean;
 }
 
 const DEFAULT_HEADLINE = "Modern flexible workspace tailored for productivity.";
@@ -144,7 +149,8 @@ type FieldKey =
   | "pricing"
   | "openTime"
   | "closeTime"
-  | "images";
+  | "images"
+  | "agreement";
 
 /** Order used to move focus to the first invalid field. */
 const FIELD_ORDER: FieldKey[] = [
@@ -162,6 +168,7 @@ const FIELD_ORDER: FieldKey[] = [
   "openTime",
   "closeTime",
   "images",
+  "agreement",
 ];
 
 type FieldErrors = Partial<Record<FieldKey, string>>;
@@ -175,7 +182,7 @@ function priceToString(value: number | undefined): string {
   return value ? String(value) : "";
 }
 
-export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormProps) {
+export function SpaceForm({ initial, mode, onSubmit, submitLabel, requireAgreement = false }: SpaceFormProps) {
   const baseId = useId();
   const fieldId = (key: FieldKey) => `${baseId}-${key === "pricing" ? "pricing-hourly" : key.replace(".", "-")}`;
 
@@ -214,6 +221,8 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
   const [images, setImages] = useState<SpaceImage[]>(initial?.images ?? []);
   const [documents, setDocuments] = useState<ListingDocument[]>(initial?.documents ?? []);
 
+  const [agreed, setAgreed] = useState(false);
+
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -244,7 +253,8 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
     const errors: FieldErrors = {};
     if (!pin) errors.coordinates = "Place the pin on your building so guests can find the space.";
     if (images.length === 0) errors.images = "Add at least one photo of the space.";
-    if (parsed.success && (!pin || images.length === 0)) return { data: null, errors };
+    if (requireAgreement && !agreed) errors.agreement = "Tick the box to agree to SpaceGo's fees and terms.";
+    if (parsed.success && Object.keys(errors).length > 0) return { data: null, errors };
     if (parsed.success) return { data: parsed.data, errors: {} as FieldErrors };
 
     for (const issue of parsed.error.issues) {
@@ -278,7 +288,7 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
       if (first === "coordinates") el?.scrollIntoView({ block: "center" });
       return;
     }
-    if (!pin || images.length === 0) return;
+    if (!pin || images.length === 0 || (requireAgreement && !agreed)) return;
 
     const values: SpaceFormValues = {
       title: data.title,
@@ -507,7 +517,7 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
               type="number"
               inputMode="decimal"
               min={0}
-              placeholder="e.g. 25"
+              placeholder={isUsd ? "e.g. 25" : "e.g. 300"}
               value={hourlyPrice}
               onChange={(e) => setHourlyPrice(e.target.value)}
               leftIcon={priceIcon}
@@ -519,7 +529,7 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
               type="number"
               inputMode="decimal"
               min={0}
-              placeholder="e.g. 120"
+              placeholder={isUsd ? "e.g. 120" : "e.g. 1500"}
               value={dailyPrice}
               onChange={(e) => setDailyPrice(e.target.value)}
               leftIcon={priceIcon}
@@ -531,13 +541,22 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
               type="number"
               inputMode="decimal"
               min={0}
-              placeholder="e.g. 2400"
+              placeholder={isUsd ? "e.g. 2400" : "e.g. 25000"}
               value={monthlyPrice}
               onChange={(e) => setMonthlyPrice(e.target.value)}
               leftIcon={priceIcon}
               error={errors["pricing.monthly"]}
             />
           </div>
+
+          <PriceBreakdown
+            currency={currency}
+            prices={[
+              ["hour", hourlyPrice],
+              ["day", dailyPrice],
+              ["month", monthlyPrice],
+            ]}
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
@@ -583,7 +602,7 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
             helperText={`${
               CANCELLATION_POLICIES.find((p) => p.id === cancellationPolicy)?.summary ??
               "Shown next to your price, so guests know before they book."
-            } SpaceGo doesn't take payment, so you agree to honour it with your guests.`}
+            } Shown next to your price. You agree to honour it with your guests.`}
           >
             {cancellationPolicy === "" && <option value="">Not set: guests are asked to check with you</option>}
             {CANCELLATION_POLICIES.map((policy) => (
@@ -629,6 +648,50 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
         <DocumentUploader documents={documents} onChange={setDocuments} />
       </Card>
 
+      {requireAgreement && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Fees and terms</CardTitle>
+            <CardDescription>What listing on SpaceGo costs and how you get paid.</CardDescription>
+          </CardHeader>
+          <TickList points={HOST_SUMMARY} />
+          <label
+            className={cn(
+              "mt-5 flex cursor-pointer items-start gap-3 rounded-md border p-4 hover:bg-surface-muted",
+              errors.agreement ? "border-danger" : "border-line"
+            )}
+          >
+            <input
+              id={fieldId("agreement")}
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              aria-invalid={Boolean(errors.agreement)}
+              aria-describedby={errors.agreement ? `${fieldId("agreement")}-error` : undefined}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-accent"
+            />
+            <span className="text-base text-ink">
+              I agree to SpaceGo&apos;s{" "}
+              <Link href="/fees" target="_blank" className="font-medium text-accent underline underline-offset-2">
+                fees, payment and cancellation terms
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>{" "}
+              and the{" "}
+              <Link href="/terms" target="_blank" className="font-medium text-accent underline underline-offset-2">
+                terms of use
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.agreement && (
+            <p id={`${fieldId("agreement")}-error`} className="mt-2 text-sm font-medium text-danger">
+              {errors.agreement}
+            </p>
+          )}
+        </Card>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         {hasErrors && (
           <p role="alert" className="text-sm font-medium text-danger sm:mr-auto">
@@ -645,5 +708,31 @@ export function SpaceForm({ initial, mode, onSubmit, submitLabel }: SpaceFormPro
         </div>
       </div>
     </form>
+  );
+}
+
+/** Live "guests pay / you keep" line under the price fields. */
+function PriceBreakdown({ currency, prices }: { currency: string; prices: [string, string][] }) {
+  const rows = prices
+    .map(([unit, raw]) => ({ unit, rate: Number(raw.trim()) }))
+    .filter((r) => Number.isFinite(r.rate) && r.rate > 0)
+    .map((r) => ({ ...r, ...bookingPrice("meeting_room", "hourly", r.rate, 1, 1) }));
+  return (
+    <div className="rounded-md bg-surface-muted p-4 text-sm text-ink-muted" aria-live="polite">
+      <p className="font-medium text-ink">0% brokerage: you keep your full price.</p>
+      {rows.length === 0 ? (
+        <p className="mt-1">Guests pay your price plus a {SERVICE_FEE_PERCENT}% SpaceGo service fee, shown before they book.</p>
+      ) : (
+        <ul className="mt-2 space-y-1">
+          {rows.map((r) => (
+            <li key={r.unit}>
+              Per {r.unit}: guest pays {formatCurrency(r.total, currency)} ({formatCurrency(r.base, currency)} +{" "}
+              {formatCurrency(r.fee, currency)} service fee). You keep{" "}
+              <span className="font-medium text-ink">{formatCurrency(r.base, currency)}</span>.
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

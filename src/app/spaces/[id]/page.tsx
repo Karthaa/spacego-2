@@ -37,6 +37,7 @@ import { SpaceGoStore } from "@/lib/data/store";
 import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { capacityLabel, categoryLabel, categoryNoun } from "@/lib/categories";
 import { cancellationPolicyInfo } from "@/lib/cancellation";
+import { GUEST_PAYMENT_NOTE } from "@/lib/host-terms";
 import { bookingPrice, isWholeVenue } from "@/lib/pricing";
 import { openingHoursProblems, parseClock, parseStart } from "@/lib/mcp/booking-rules";
 import { Booking, Space } from "@/types";
@@ -987,8 +988,8 @@ function BookingPanel({
           <p className="flex items-start gap-2 text-sm text-ink-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {space.instant_book
-              ? "Instant Book: confirmed as soon as SpaceGo checks the dates are free. No payment is taken on SpaceGo."
-              : "The host reviews your request before it's confirmed. The final price is calculated by SpaceGo when you book. No payment is taken on SpaceGo."}
+              ? `Instant Book: confirmed as soon as SpaceGo checks the dates are free. ${GUEST_PAYMENT_NOTE}`
+              : `The host reviews your request before it's confirmed. ${GUEST_PAYMENT_NOTE}`}
           </p>
           <CancellationNote policy={space.cancellation_policy} />
         </form>
