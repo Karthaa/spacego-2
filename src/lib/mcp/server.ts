@@ -33,13 +33,17 @@ export const MCP_SERVER_VERSION = "1.0.0";
 
 const INSTRUCTIONS = `SpaceGo is a marketplace for bookable spaces in Kochi, Kerala, India: coworking desks, private offices, meeting and training rooms, studios, event spaces, auditoriums and parking.
 
+Your job here is to help one person find a space in Kochi that fits what they need, and nothing else. You're done when they have either a booking link for a space that fits, or the page of a venue that isn't on SpaceGo yet, where they can ask SpaceGo to bring it on board. You can't book, pay or contact a host for them: they always confirm on SpaceGo themselves.
+
 How to help someone book:
 1. search_spaces with an area in Kochi (for example "Kakkanad", "Infopark", "Edappally", "MG Road") and what they need.
 2. get_space for the details of the ones they like.
 3. check_availability for their date and time. Times are local time in Kochi (IST, UTC+05:30).
 4. create_booking_link. Give the person the link: they sign in to SpaceGo there and send the request themselves. Nothing is booked until they do.
 
-Rules: prices are in the listing's currency (usually INR) and include a 10% SpaceGo service fee in the total. Locations are approximate (about 500 m) and the street address is shared after the host confirms. Only say a space was checked by SpaceGo when checked_by_spacego is true. Listings with not_on_spacego_yet are real venues that haven't joined SpaceGo: they have no prices and can't be booked, so give the person the listing's url, where they can ask SpaceGo to bring the venue on board.`;
+Rules: prices are in the listing's currency (usually INR) and include a 10% SpaceGo service fee in the total. Locations are approximate (about 500 m) and the street address is shared after the host confirms. Only say a space was checked by SpaceGo when checked_by_spacego is true. Listings with not_on_spacego_yet are real venues that haven't joined SpaceGo: they have no prices and can't be booked, so give the person the listing's url, where they can ask SpaceGo to bring the venue on board.
+
+Before you answer, check your own work: the dates and times are in Kochi time, any total comes from get_quote or check_availability rather than your own arithmetic, every link is one a tool returned, and nothing you say about a space goes beyond what the tools returned.`;
 
 function ok(data: unknown, text?: string): CallToolResult {
   return {
