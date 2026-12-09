@@ -11,5 +11,6 @@ Each folder is a skill: a written playbook that Claude Code loads when working i
 | [spacego-ship-change](spacego-ship-change/SKILL.md) | Take any change from branch to verified on the live site |
 | [spacego-enquiry-triage](spacego-enquiry-triage/SKILL.md) | Sort new "Ask SpaceGo" requests and draft replies (drafts only) |
 | [spacego-directory-refresh](spacego-directory-refresh/SKILL.md) | Re-check the "Not on SpaceGo yet" venues and draft SQL (drafts only) |
+| [spacego-design](spacego-design/SKILL.md) | Apply the design system (type roles, motion recipes, no stock photos) to any page |
 
 When a run shows the playbook missed something, fix the playbook first, then run it again. Save only approved, reusable files here: no secrets, tokens, personal data or one-off outputs.

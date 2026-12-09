@@ -22,6 +22,10 @@
   <img src="docs/screenshots/readme/home.png" alt="SpaceGo home page with the search bar for area, type of space and people" width="900">
 </p>
 
+> **Trial in Kochi.** SpaceGo is a working demo running only in Kochi, Kerala,
+> while we prove the idea with real venues. Other cities come after Kochi works
+> well.
+
 SpaceGo is a marketplace for flexible spaces in Kochi. Guests search by area
 or "Near me", compare listings on a map, and request or instantly book. Hosts
 list and run their spaces, and an admin reviews every listing before it goes
@@ -32,6 +36,28 @@ through SpaceGo's MCP server.
 |---|---|---|
 | Production | https://spacego.kartha.workers.dev | The live site |
 | Test site (stage) | https://spacego-stage.kartha.workers.dev | Carries labelled demo listings; not indexed by search engines |
+
+## What we offer
+
+- **For guests:** find a desk, office, meeting room, studio, hall, auditorium
+  or parking spot by area or near you, see the full price in rupees, and
+  request or instantly book it.
+- **For hosts:** list a space for free, set prices by the hour, day or month,
+  and accept or decline each request. An admin checks every listing first.
+- **For owners of idle space:** ask SpaceGo to help turn an empty floor into a
+  bookable workspace (property activation).
+- **For AI assistants:** Claude, ChatGPT and other MCP clients can search,
+  check times and price a booking, then hand the guest a link to book.
+
+## What we're focusing on now
+
+1. **Bringing Kochi's venues on board.** 64 real venues are listed. Most are
+   marked "Not on SpaceGo yet" until their owners join, and guests can ask
+   SpaceGo to bring any of them on board.
+2. **A premium, calm experience.** A design system with one type scale, a
+   small set of purposeful animations, and floor plans instead of stock photos.
+3. **Trust.** Admin-checked listings, reviews only from real stays, and no
+   invented ratings, availability or photos.
 
 ## A look around
 
@@ -174,15 +200,22 @@ docs/                 architecture, design system, dated session reports
 - [SECURITY.md](SECURITY.md): reporting a vulnerability, handling secrets
 - [docs/history/](docs/history/README.md): dated reports from earlier work sessions
 
-## Who built it
-
-SpaceGo is designed, built and run by **SREEHARI S KARTHA** (Sri Hari Kartha),
-in Kochi, Kerala. GitHub: [@Karthaa](https://github.com/Karthaa).
-
-To list a space, report a problem or work together, use the
-[contact page](https://spacego.kartha.workers.dev/contact) on the site.
-
 ## License
 
 All rights reserved by the owner. The code is public to read, but there is no
 open-source licence, so it may not be reused without permission.
+
+## Who built it
+
+<p align="center">
+  <img src="docs/assets/sreehari-s-kartha.png" alt="Photo of SREEHARI S KARTHA" width="140" height="140">
+</p>
+
+<p align="center">
+  <strong>SREEHARI S KARTHA</strong> (Sri Hari Kartha)<br>
+  Designer and builder of SpaceGo · Kochi, Kerala<br>
+  <a href="https://github.com/Karthaa">@Karthaa on GitHub</a>
+</p>
+
+To list a space, report a problem or work together, use the
+[contact page](https://spacego.kartha.workers.dev/contact) on the site.

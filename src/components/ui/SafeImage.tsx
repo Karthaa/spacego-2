@@ -15,6 +15,8 @@
  *   the intrinsic size and reserve the aspect ratio (no layout shift).
  * - On error (or a missing src) it swaps to a branded building placeholder,
  *   never alt text over an empty box.
+ * - Lazy photos fade in as they load (image reveal). Eager photos, such as
+ *   the one above the fold, show straight away so they never delay LCP.
  */
 
 import React, { useCallback, useState } from "react";
@@ -71,17 +73,22 @@ export function SafeImage({
   sizes,
   srcSet,
   onError,
+  onLoad,
   ...props
 }: SafeImageProps) {
   // Remember which src failed, so a new src (e.g. the next photo) gets a fresh try.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = !src || failedSrc === src;
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const reveal = loading === "lazy";
 
   // An image that errors before hydration never fires React's onError; catch
   // it when the element mounts. (Lazy images not yet fetched are not complete.)
   const checkAlreadyBroken = useCallback(
     (node: HTMLImageElement | null) => {
-      if (node && src && node.complete && node.naturalWidth === 0) setFailedSrc(src);
+      if (!node || !src || !node.complete) return;
+      if (node.naturalWidth === 0) setFailedSrc(src);
+      else setLoadedSrc(src); // Loaded before hydration: no fade needed.
     },
     [src]
   );
@@ -124,7 +131,12 @@ export function SafeImage({
             setFailedSrc(src ?? null);
             onError?.(e);
           }}
-          className={cn("block h-full w-full object-cover", className)}
+          onLoad={(e) => {
+            setLoadedSrc(src ?? null);
+            onLoad?.(e);
+          }}
+          data-loaded={!reveal || loadedSrc === src ? "" : undefined}
+          className={cn("block h-full w-full object-cover", reveal && "sg-img-reveal", className)}
           {...props}
         />
       )}

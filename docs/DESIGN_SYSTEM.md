@@ -100,5 +100,54 @@ Two elevations: `shadow-sm` (hairline lift for cards on hover) and `shadow-md`
 2. Every badge is a fact we can back. No ratings until reviews exist; no
    verification badge without a dated check.
 3. One accent colour. Status colours only for status.
-4. Motion is functional, 150-200 ms, and off under reduced motion.
+4. Motion is purposeful, uses only transform and opacity, never blocks a
+   click, and is off under reduced motion (see Motion below).
 5. Every screen works at 360 px wide and with a keyboard.
+
+## Type roles
+
+Use the class strings in `src/components/ui/Heading.tsx` rather than retyping sizes.
+
+| Role | Class | Used for |
+|---|---|---|
+| Display 1 | `display1Class` | The one title per page: home hero, space page |
+| Display 2 | `display2Class` | Section titles on marketing pages |
+| Heading | `sectionHeadingClass` | Sections inside a page ("About this space") |
+| Figures | `font-display` + tabular numerals | Prices, capacities, areas, counts |
+
+## Motion
+
+Tokens live in `src/app/globals.css`.
+
+| Token | Value | For |
+|---|---|---|
+| `--dur-press` | 120 ms | Hover and press feedback |
+| `--dur-ui` | 200 ms | Dropdowns, tabs, toasts, filters, card lift |
+| `--dur-panel` | 320 ms | Dialogs, drawers, image fade-in |
+| `--dur-text` | 640 ms | One-time title and section entrances |
+| `--ease-enter` | cubic-bezier(0.16, 1, 0.3, 1) | Things entering |
+| `--ease-exit` | cubic-bezier(0.7, 0, 0.84, 0) | Things leaving |
+| `--ease-move` | cubic-bezier(0.65, 0, 0.35, 1) | Things moving across the screen |
+
+Recipes, in `src/components/motion/Motion.tsx` and `globals.css`:
+
+| Recipe | How | Allowed on |
+|---|---|---|
+| Mask rise | `<MaskRise>` inside the `h1` | The home hero and the space page title only |
+| Scroll reveal | `<Reveal as="section">` | Sections that start below the fold |
+| Count-up | `<CountUp text="700 seats" />` | Real figures only: capacity, area, counts |
+| Press | Built into `Button` (scale 0.97) | Every button and button-styled link |
+| Lift | `sg-lift` on a card's media inside a `.group` | Space cards |
+| Image fade-in | Built into `SafeImage` for lazy photos | Every lazy photo; eager (above the fold) photos show at once |
+
+Rules:
+
+- Content renders in full on the server and without JavaScript; motion is
+  added after mount, so a failed script never hides anything.
+- Every recipe runs once. Nothing loops except loading indicators.
+- No scramble, glitch, typewriter or rotating-word effects: they decorate
+  without telling the guest anything.
+- Screen readers get the final text (count-up renders it in `sr-only`).
+- No animation library. CSS keyframes and transitions, plus
+  IntersectionObserver in `Motion.tsx`.
+

@@ -145,6 +145,10 @@ body {
  */
 @theme {
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Motion system v3: entering, leaving, moving (see docs/DESIGN_SYSTEM.md). */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 
@@ -173,6 +177,74 @@ body {
       transform: translateY(16px);
     }
   }
+}
+
+/* Durations: press/hover feedback, UI state, panels, one-time text. */
+:root {
+  --dur-press: 120ms;
+  --dur-ui: 200ms;
+  --dur-panel: 320ms;
+  --dur-text: 640ms;
+}
+
+/*
+ * Motion recipes. Each runs once, uses only transform and opacity, and is off
+ * under prefers-reduced-motion (the block further down).
+ */
+
+/* Mask rise: a title slides up from behind a clip. Padding keeps descenders. */
+.sg-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.sg-mask > .sg-mask-line {
+  display: block;
+  animation: sg-mask-rise var(--dur-text) var(--ease-enter) both;
+}
+@keyframes sg-mask-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* Scroll reveal: set by <Reveal>, only on content that starts below the fold. */
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-text) var(--ease-enter),
+    transform var(--dur-text) var(--ease-enter);
+}
+
+/* Image reveal: photos fade in as they load instead of popping in. */
+[data-js] .sg-img-reveal {
+  transition: opacity var(--dur-panel) var(--ease-enter);
+}
+[data-js] .sg-img-reveal:not([data-loaded]) {
+  opacity: 0;
+}
+
+/* Card lift: a card's media rises 2px with a soft shadow when the card (a
+   .group) is hovered or holds keyboard focus. */
+.sg-lift {
+  transition:
+    transform var(--dur-ui) var(--ease-enter),
+    box-shadow var(--dur-ui) var(--ease-enter);
+}
+@media (hover: hover) {
+  .group:hover .sg-lift {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -14px rgb(15 23 20 / 0.35);
+  }
+}
+.group:has(:focus-visible) .sg-lift {
+  transform: translateY(-2px);
 }
 
 /* Outside @theme so it is always emitted (only the utility below uses it). */
@@ -229,6 +301,21 @@ body {
   /* No sweep and no enter motion: skeletons stay a flat block, dialogs just appear. */
   .skeleton-shimmer::after {
     display: none;
+  }
+
+  .sg-mask > .sg-mask-line {
+    animation: none !important;
+  }
+
+  [data-reveal="hidden"],
+  .sg-img-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .group:hover .sg-lift,
+  .group:has(:focus-visible) .sg-lift {
+    transform: none !important;
   }
 
   [class*="animate-overlay-in"],

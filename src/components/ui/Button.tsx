@@ -35,7 +35,9 @@ export function buttonClasses({
   return cn(
     // Pill buttons (design system v2).
     "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap select-none",
-    "cursor-pointer transition-[color,background-color,border-color,opacity,box-shadow] duration-150 ease-standard",
+    "cursor-pointer transition-[color,background-color,border-color,opacity,box-shadow,transform] duration-(--dur-press) ease-standard",
+    // Press feedback: a 3% squeeze while held (off with reduced motion).
+    "active:scale-[0.97] disabled:active:scale-100 aria-disabled:active:scale-100 motion-reduce:active:scale-100",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
     // Hover states are mirrored on :active so touch screens get press feedback.
