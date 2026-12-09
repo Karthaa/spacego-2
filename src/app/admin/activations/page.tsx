@@ -13,7 +13,7 @@ import { Select, Textarea } from "@/components/ui/Input";
 import { FilterTabs, PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Sparkles } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 
 const STAGE_LABELS: Record<ActivationStatus, string> = {
   submitted: "Submitted",
@@ -164,7 +164,7 @@ export default function AdminActivationsPage() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<Sparkles />}
+          icon={<ClipboardCheck />}
           title={filterStatus === "all" ? "No activation requests yet" : `Nothing in "${STAGE_LABELS[filterStatus]}"`}
           description={
             filterStatus === "all"

@@ -56,7 +56,6 @@ export function HomeFaq() {
       <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
         <SectionHeader
           id="faq-heading"
-          eyebrow="Questions"
           title="Good to know"
           description="How booking, payment and cancellations work on SpaceGo."
           className="self-start sm:items-start lg:sticky lg:top-24"

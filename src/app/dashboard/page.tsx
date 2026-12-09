@@ -52,12 +52,11 @@ export default function SeekerOverviewPage() {
       : spendEntries.map(([currency, amount]) => formatCurrency(amount, currency)).join(" · ");
   const pendingCount = bookings.filter((b) => b.status === "pending").length;
 
-  const firstName = user?.full_name?.split(" ")[0];
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title={firstName ? `Welcome back, ${firstName}` : "Overview"}
+        title="Your bookings and spaces"
         description="Your bookings, saved spaces and space requests in one place."
         actions={
           <Link href="/spaces" className={buttonClasses({ variant: "primary" })}>

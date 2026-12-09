@@ -3,22 +3,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import type { WorkspaceCategory } from "@/types";
-import { SafeImage } from "@/components/ui/SafeImage";
+import { SpacePlan } from "@/components/brand/SpacePlan";
 import { SectionHeader } from "@/components/home/SectionHeader";
-
-const unsplash = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`;
-
-/** One interior photo per type of space (decorative; the label carries the meaning). */
-const PHOTOS: Record<WorkspaceCategory, string> = {
-  coworking: unsplash("photo-1504384308090-c894fdcc538d"),
-  private_office: unsplash("photo-1497215728101-856f4ea42174"),
-  meeting_room: unsplash("photo-1517502884422-41eaead166d4"),
-  training_room: unsplash("photo-1517048676732-d65bc937f952"),
-  studio: unsplash("photo-1598488035139-bdbb2231ce04"),
-  event_space: unsplash("photo-1511578314322-379afb476865"),
-  auditorium: unsplash("photo-1540575467063-178a50c2df87"),
-  parking: unsplash("photo-1506521781263-d8422e82f27a"),
-};
 
 /** "39 places", or nothing while the listings load (counts is null). */
 function countLabel(n: number | undefined): string {
@@ -47,22 +33,13 @@ export function CategoryBrowse({ counts = null }: { counts?: Partial<Record<Work
         {CATEGORIES.map((category) => (
           <li key={category.id} className="w-40 shrink-0 snap-start sm:w-auto">
             <Link href={`/spaces?category=${category.id}`} className="group block rounded-lg">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-surface-muted sm:aspect-[4/3]">
-                <SafeImage
-                  fill
-                  src={PHOTOS[category.id]}
-                  alt=""
-                  width={800}
-                  height={1000}
-                  sizes="(min-width: 1280px) 19rem, (min-width: 640px) 25vw, 10rem"
-                  loading="lazy"
-                  className="object-cover transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
-                />
+              <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg bg-accent-soft text-accent-soft-ink transition-colors duration-150 group-hover:bg-accent-soft/70 sm:aspect-[4/3]">
+                <SpacePlan category={category.id} className="h-auto w-[78%]" />
               </div>
               <p className="mt-3 flex items-center gap-1 text-sm font-semibold text-ink">
                 {category.label}
                 <ArrowRight
-                  className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100"
+                  className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
               </p>

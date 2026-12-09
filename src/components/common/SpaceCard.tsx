@@ -13,6 +13,7 @@ import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { capacityUnit, categoryNoun } from "@/lib/categories";
 import { isWholeVenue } from "@/lib/pricing";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SpacePlan } from "@/components/brand/SpacePlan";
 import { DIRECTORY_LABEL, isDirectoryListing, shortPlace } from "@/lib/directory";
 
 const FALLBACK_IMAGE =
@@ -103,6 +104,21 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
+        {directory ? (
+          // No photo of this venue exists on SpaceGo, so show its type as a floor plan
+          // instead of a stock photo that could pass for the place.
+          <div className="absolute inset-0 flex items-center justify-center bg-accent-soft text-accent-soft-ink">
+            <SpacePlan category={space.category} className="h-auto w-[70%]" />
+            {space.capacity > 0 && (
+              <p className="absolute bottom-3 left-3 font-display text-2xl leading-none text-ink tabular-nums">
+                {space.capacity.toLocaleString("en-IN")}
+                <span className="ml-1 font-sans text-sm font-medium text-ink-muted">
+                  {capacityUnit(space.category, space.capacity)}
+                </span>
+              </p>
+            )}
+          </div>
+        ) : (
         <SafeImage
           fill
           src={images[imageIndex]?.url || FALLBACK_IMAGE}
@@ -114,10 +130,11 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
               ? "(min-width: 640px) 16rem, 100vw"
               : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
           }
-          className="object-cover transition-transform duration-300 ease-standard group-hover:scale-[1.03]"
+          className="object-cover"
         />
+        )}
 
-        {images.length > 1 && (
+        {!directory && images.length > 1 && (
           <>
             <button
               type="button"
@@ -146,7 +163,7 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
           aria-label={favorited ? `Remove ${space.title} from saved spaces` : `Save ${space.title}`}
           className="group/fav absolute right-1.5 top-1.5 z-10 flex h-11 w-11 items-center justify-center rounded-full"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffffff]/90 shadow-sm transition-transform duration-150 group-hover/fav:scale-105">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffffff]/90 shadow-sm transition-colors duration-150 group-hover/fav:bg-[#ffffff]">
             <Heart
               aria-hidden="true"
               className={cn("h-4 w-4", favorited ? "fill-rose-500 text-rose-500" : "text-neutral-900")}
@@ -172,16 +189,16 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
         {/* Type eyebrow, then title. Ratings are intentionally not shown here:
             only reviews from completed bookings count, and stored rating
             values are demo data. */}
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+        <p className="flex items-center gap-2 text-sm text-ink-muted">
           {categoryNoun(space.category)}
           {tier && (
-            <span className="inline-flex items-center gap-1 normal-case tracking-normal text-accent">
+            <span className="inline-flex items-center gap-1 font-medium text-accent">
               <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {tier}
             </span>
           )}
         </p>
-        <h3 className="mt-1 min-w-0 text-base font-semibold text-ink">
+        <h3 className="mt-0.5 min-w-0 font-display text-lg leading-snug text-ink">
           {/* The title link covers the whole card for a large click target. */}
           <Link
             href={href}
@@ -208,15 +225,15 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
               <span className="text-sm text-ink-muted">Ask SpaceGo to bring it on board</span>
             ) : price ? (
               <>
-                <span className="font-semibold tabular-nums">{formatCurrency(price.amount, space.pricing.currency)}</span>
+                <span className="font-display text-lg tabular-nums">{formatCurrency(price.amount, space.pricing.currency)}</span>
                 <span className="text-sm text-ink-muted"> / {price.unit}{isWholeVenue(space.category) ? ", whole venue" : ""}</span>
               </>
             ) : (
               <span className="text-ink-muted">Price on request</span>
             )}
           </p>
-          {space.capacity > 0 && (
-            <p className="flex shrink-0 items-center gap-1 text-sm text-ink-muted">
+          {space.capacity > 0 && !directory && (
+            <p className="flex shrink-0 items-center gap-1 text-sm text-ink-muted tabular-nums">
               <Users className="h-4 w-4" aria-hidden="true" />
               {space.category !== "auditorium" && <span className="sr-only">Up to</span>}
               {space.capacity}

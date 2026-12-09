@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader, StatCard } from "@/components/ui/PageHeader";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { ArrowRight, Building2, CalendarCheck, Receipt, Sparkles } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, Receipt, ClipboardCheck } from "lucide-react";
 
 export default function AdminOverviewPage() {
   const dataVersion = useSpaceGoVersion();
@@ -43,7 +43,7 @@ export default function AdminOverviewPage() {
         description="Bookings, listings and activation requests across SpaceGo."
         actions={
           <Link href="/admin/activations" className={buttonClasses({ variant: "primary", size: "sm" })}>
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
             Review activations ({pendingActivations.length})
           </Link>
         }
@@ -72,7 +72,7 @@ export default function AdminOverviewPage() {
           label="Activation requests waiting"
           value={pendingActivations.length}
           hint="Submitted or under review"
-          icon={<Sparkles />}
+          icon={<ClipboardCheck />}
         />
       </div>
 
@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
         {activations.length === 0 ? (
           <div className="p-5 sm:p-6">
             <EmptyState
-              icon={<Sparkles />}
+              icon={<ClipboardCheck />}
               title="No activation requests yet"
               description="When an owner submits a property for activation, it will appear here for review."
             />

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ArrowRight, Building2, CalendarCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, ClipboardCheck, Users } from "lucide-react";
 
 const AVAILABLE_NOW = [
   {
@@ -22,7 +22,7 @@ const AVAILABLE_NOW = [
   },
   {
     href: "/admin/activations",
-    icon: Sparkles,
+    icon: ClipboardCheck,
     title: "Property owners",
     description: "Activation requests include the owner's contact details.",
   },

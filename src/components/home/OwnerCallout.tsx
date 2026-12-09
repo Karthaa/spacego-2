@@ -28,8 +28,7 @@ export function OwnerCallout() {
         <div className="absolute inset-0 -z-10 bg-black/55" aria-hidden="true" />
 
         <div className="max-w-2xl px-6 py-14 sm:px-10 sm:py-20 lg:px-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-photo-ink/80">For property owners</p>
-          <h2 id="owners-heading" className="mt-3 font-display text-4xl leading-tight text-photo-ink sm:text-5xl">
+          <h2 id="owners-heading" className="font-display text-3xl leading-[1.08] text-photo-ink sm:text-[2.6rem]">
             Have space that sits empty?
           </h2>
           <p className="mt-4 text-base text-photo-ink/85 sm:text-lg">

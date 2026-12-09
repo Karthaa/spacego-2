@@ -24,7 +24,7 @@ export function InfoPage({
       <Navbar />
       <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
         <header className="mb-10 border-b border-line pb-8">
-          <h1 className="font-display text-4xl tracking-tight text-ink sm:text-5xl">{title}</h1>
+          <h1 className="font-display text-3xl leading-[1.08] text-ink sm:text-[2.6rem]">{title}</h1>
           {intro && <p className="mt-4 max-w-2xl text-lg text-ink-muted">{intro}</p>}
           {updated && <p className="mt-4 text-sm text-ink-subtle">Last updated {updated}</p>}
         </header>

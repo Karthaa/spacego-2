@@ -36,7 +36,7 @@ export default function RouteError({ error, retry }: { error: unknown; retry: ()
           role="alert"
           className="w-full rounded-lg border border-line bg-surface px-6 py-12 text-center sm:px-12"
         >
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Something went wrong</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">This page didn&apos;t load</h1>
           <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
             This page didn&apos;t load properly. Your bookings and saved spaces are safe. Try again, or
             go back to the home page.

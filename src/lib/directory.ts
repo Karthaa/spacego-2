@@ -13,6 +13,7 @@ export function isDirectoryListing(space: Pick<Space, "is_demo">): boolean {
 }
 
 const SOURCE_LINE = /^Details from:\s*(https:\/\/\S+)\s*$/m;
+const ILLUSTRATIVE_NOTE = /^The photos are illustrative, not of this venue\.\s*$/m;
 
 /**
  * The public page the listing's details come from. It is the last line of the
@@ -32,7 +33,8 @@ export function directorySource(space: Pick<Space, "description">): { url: strin
 
 /** The description without the "Details from:" line, which the page shows as a link instead. */
 export function directoryDescription(space: Pick<Space, "description">): string {
-  return (space.description ?? "").replace(SOURCE_LINE, "").trim();
+  // Directory listings no longer show photos, so the note about illustrative photos goes too.
+  return (space.description ?? "").replace(SOURCE_LINE, "").replace(ILLUSTRATIVE_NOTE, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** "Kakkanad, Kochi" when the listing shows its area, else the city and country. */

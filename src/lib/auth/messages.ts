@@ -40,7 +40,7 @@ function knownAuthErrorMessage(message: string | null | undefined): string | nul
 export function authErrorMessage(message: string | null | undefined): string {
   return (
     knownAuthErrorMessage(message) ??
-    (message?.trim() || "Something went wrong. Please try again.")
+    (message?.trim() || "SpaceGo couldn't finish that. Check your connection and try again.")
   );
 }
 

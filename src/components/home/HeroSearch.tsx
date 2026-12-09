@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, LocateFixed, MapPin, Search, Sparkles, Users, LayoutGrid } from "lucide-react";
+import { LocateFixed, MapPin, Search, Users, LayoutGrid } from "lucide-react";
 import { SpaceGoStore } from "@/lib/data/store";
 import { CATEGORIES } from "@/lib/categories";
 import type { Space, WorkspaceCategory } from "@/types";
@@ -95,17 +95,9 @@ export function HeroSearch({ spaces }: { spaces: Space[] }) {
         <div className="absolute inset-0 -z-10 bg-black/50" aria-hidden="true" />
 
         <div className="px-6 pb-28 pt-16 sm:px-10 sm:pb-32 sm:pt-24 lg:px-14 lg:pb-36 lg:pt-28">
-          <Link
-            href="/ai"
-            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-sm font-medium text-photo-ink backdrop-blur-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Also bookable from Claude and ChatGPT
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
           <h1
             id="hero-heading"
-            className="mt-5 max-w-4xl font-display text-5xl leading-[1.02] text-photo-ink sm:text-6xl lg:text-7xl"
+            className="max-w-4xl font-display text-[2.6rem] leading-[1.02] text-photo-ink sm:text-6xl lg:text-[4.6rem]"
           >
             Book any space in Kochi, by the hour or the day
           </h1>
