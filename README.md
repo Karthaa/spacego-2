@@ -214,7 +214,8 @@ open-source licence, so it may not be reused without permission.
 <p align="center">
   <strong>SREEHARI S KARTHA</strong><br>
   Founder, designer and builder of SpaceGo · Kochi, Kerala<br>
-  <a href="https://github.com/Karthaa">@Karthaa on GitHub</a>
+  <a href="https://github.com/Karthaa">@Karthaa on GitHub</a> ·
+  <a href="https://www.linkedin.com/in/sreehariskartha/">LinkedIn</a>
 </p>
 
 To list a space, report a problem or work together, use the
