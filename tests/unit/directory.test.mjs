@@ -51,3 +51,19 @@ test("venue nouns read naturally in a sentence", () => {
   assert.equal(venueNoun("parking"), "car park");
   assert.equal(venueNoun("unknown"), "space");
 });
+
+test("mixByType takes one of each type in turn", async () => {
+  const { mixByType } = await import("../../src/lib/directory.ts");
+  const spaces = [
+    { id: "a1", category: "auditorium" },
+    { id: "a2", category: "auditorium" },
+    { id: "a3", category: "auditorium" },
+    { id: "c1", category: "coworking" },
+    { id: "c2", category: "coworking" },
+    { id: "p1", category: "parking" },
+  ];
+  const order = ["coworking", "auditorium", "parking"];
+  assert.deepEqual(mixByType(spaces, order, 4).map((s) => s.id), ["c1", "a1", "p1", "c2"]);
+  assert.deepEqual(mixByType(spaces, order, 10).map((s) => s.id), ["c1", "a1", "p1", "c2", "a2", "a3"]);
+  assert.deepEqual(mixByType([], order, 4), []);
+});

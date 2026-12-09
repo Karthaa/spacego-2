@@ -56,3 +56,30 @@ export function venueNoun(category: string): string {
   };
   return nouns[category] ?? "space";
 }
+
+/**
+ * Up to `limit` spaces, taking one of each type in turn (in `order`), so a
+ * short list shows every kind of space instead of only the newest type.
+ */
+export function mixByType<T extends { category: string }>(spaces: T[], order: readonly string[], limit: number): T[] {
+  const groups = new Map<string, T[]>();
+  for (const space of spaces) {
+    const list = groups.get(space.category) ?? [];
+    list.push(space);
+    groups.set(space.category, list);
+  }
+  const keys = [...order.filter((k) => groups.has(k)), ...[...groups.keys()].filter((k) => !order.includes(k))];
+  const out: T[] = [];
+  for (let round = 0; out.length < limit; round++) {
+    let added = false;
+    for (const key of keys) {
+      const item = groups.get(key)?.[round];
+      if (item && out.length < limit) {
+        out.push(item);
+        added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return out;
+}
