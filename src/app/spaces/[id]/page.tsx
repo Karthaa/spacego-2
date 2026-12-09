@@ -26,6 +26,8 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { SpacePlan } from "@/components/brand/SpacePlan";
+import { CountUp, MaskRise, Reveal } from "@/components/motion/Motion";
+import { display1Class, sectionHeadingClass } from "@/components/ui/Heading";
 import { SpaceLocationSection } from "@/components/discover/SpaceLocationSection";
 import { SpaceReviews } from "@/components/reviews/SpaceReviews";
 import { ReportListing } from "@/components/trust/ReportListing";
@@ -50,6 +52,9 @@ const DURATION_LABEL: Record<DurationType, { option: string; unit: string; units
   daily: { option: "By the day", unit: "day", units: "days", max: 30 },
   monthly: { option: "By the month", unit: "month", units: "months", max: 36 },
 };
+
+/** Amenities shown before "Show all": enough to scan, short enough to reach the rest. */
+const AMENITIES_SHOWN = 10;
 
 function availableDurations(space: Space): DurationType[] {
   return (["hourly", "daily", "monthly"] as const).filter((d) => Boolean(space.pricing[d]));
@@ -105,6 +110,7 @@ export default function SpaceDetailPage({
   }, [spaceId, dataVersion]);
 
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
   const [isSavingFavourite, setIsSavingFavourite] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
 
@@ -207,7 +213,9 @@ export default function SpaceDetailPage({
         {/* Title */}
         <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-3xl leading-[1.08] text-ink sm:text-[2.6rem]">{space.title}</h1>
+            <h1 className={display1Class}>
+              <MaskRise>{space.title}</MaskRise>
+            </h1>
             {/* No ratings: there is no reviews feature yet (stored values are demo data). */}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ink-muted">
               {place && (
@@ -261,51 +269,57 @@ export default function SpaceDetailPage({
         />
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_24rem]">
-          <div className="min-w-0 space-y-10">
-            {/* Summary */}
-            <section className="border-b border-line pb-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-lg font-semibold text-ink">{categoryNoun(space.category)}</span>
-                {space.owner_name && !directory && <span className="text-lg text-ink-muted">hosted by {space.owner_name}</span>}
-              </div>
-              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-base text-ink-muted">
+          <div className="min-w-0 space-y-12">
+            {/* Summary: the space's own figures first, large, then how booking works. */}
+            <section aria-label="Key facts" className="border-b border-line pb-8">
+              <p className="text-lg text-ink">
+                <span className="font-semibold">{categoryNoun(space.category)}</span>
+                {space.owner_name && !directory && <span className="text-ink-muted"> hosted by {space.owner_name}</span>}
+              </p>
+              <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
                 {space.capacity > 0 && (
-                  <li className="flex items-center gap-2">
-                    <Users className="h-5 w-5" aria-hidden="true" />
-                    {capacityLabel(space.category, space.capacity)}
-                  </li>
+                  <div>
+                    <dt className="flex items-center gap-1.5 text-sm text-ink-muted">
+                      <Users className="h-4 w-4" aria-hidden="true" />
+                      {space.category === "parking" ? "Vehicles" : space.category === "auditorium" ? "Seats" : "Capacity"}
+                    </dt>
+                    <dd className="mt-1 font-display text-2xl leading-none text-ink">
+                      <CountUp text={capacityLabel(space.category, space.capacity)} />
+                    </dd>
+                  </div>
                 )}
                 {space.square_feet > 0 && (
-                  <li className="flex items-center gap-2">
-                    <Grid2x2 className="h-5 w-5" aria-hidden="true" />
-                    {space.square_feet.toLocaleString()} sq ft
-                  </li>
+                  <div>
+                    <dt className="flex items-center gap-1.5 text-sm text-ink-muted">
+                      <Grid2x2 className="h-4 w-4" aria-hidden="true" />
+                      Area
+                    </dt>
+                    <dd className="mt-1 font-display text-2xl leading-none text-ink">
+                      <CountUp text={`${space.square_feet.toLocaleString("en-IN")} sq ft`} />
+                    </dd>
+                  </div>
                 )}
                 {!directory && (
-                <li className="flex items-center gap-2">
-                  {space.instant_book ? (
-                    <>
-                      <Zap className="h-5 w-5" aria-hidden="true" />
-                      Instant Book
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="h-5 w-5" aria-hidden="true" />
-                      Host confirms each request
-                    </>
-                  )}
-                </li>
+                  <div>
+                    <dt className="flex items-center gap-1.5 text-sm text-ink-muted">
+                      {space.instant_book ? <Zap className="h-4 w-4" aria-hidden="true" /> : <Clock className="h-4 w-4" aria-hidden="true" />}
+                      Booking
+                    </dt>
+                    <dd className="mt-1 text-base font-medium text-ink">
+                      {space.instant_book ? "Instant Book" : "Host confirms each request"}
+                    </dd>
+                  </div>
                 )}
-              </ul>
-              <div className="mt-4">
+              </dl>
+              <div className="mt-5">
                 {/* Directory listings never show a verification badge or tier. */}
                 {directory ? <Badge variant="neutral">{DIRECTORY_LABEL}</Badge> : <VerificationBadge level={space.verification_level} />}
               </div>
             </section>
 
             {(space.headline || description) && (
-              <section aria-labelledby="about-heading">
-                <h2 id="about-heading" className="text-xl font-semibold text-ink">About this space</h2>
+              <Reveal as="section" aria-labelledby="about-heading">
+                <h2 id="about-heading" className={sectionHeadingClass}>About this space</h2>
                 {space.headline && <p className="mt-3 break-words text-base font-medium text-ink">{space.headline}</p>}
                 {description && (
                   <p className="mt-2 whitespace-pre-line break-words text-base leading-relaxed text-ink-muted">{description}</p>
@@ -324,22 +338,33 @@ export default function SpaceDetailPage({
                     </a>
                   </p>
                 )}
-              </section>
+              </Reveal>
             )}
 
             {space.amenities.length > 0 && (
-              <section aria-labelledby="amenities-heading">
-                <h2 id="amenities-heading" className="text-xl font-semibold text-ink">What this space offers</h2>
+              <Reveal as="section" aria-labelledby="amenities-heading">
+                <h2 id="amenities-heading" className={sectionHeadingClass}>What this space offers</h2>
                 <p className="mt-1 text-sm text-ink-muted">As listed by the host.</p>
-                <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {space.amenities.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-base text-ink">
+                <ul id="amenities-list" className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                  {(showAllAmenities ? space.amenities : space.amenities.slice(0, AMENITIES_SHOWN)).map((item) => (
+                    <li key={item} className="flex items-start gap-3 border-b border-line py-3 text-base text-ink">
                       <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                       {item}
                     </li>
                   ))}
                 </ul>
-              </section>
+                {space.amenities.length > AMENITIES_SHOWN && (
+                  <Button
+                    variant="outline"
+                    className="mt-5"
+                    aria-expanded={showAllAmenities}
+                    aria-controls="amenities-list"
+                    onClick={() => setShowAllAmenities((v) => !v)}
+                  >
+                    {showAllAmenities ? "Show fewer" : `Show all ${space.amenities.length}`}
+                  </Button>
+                )}
+              </Reveal>
             )}
 
             {!directory && <ReviewDetails space={space} />}
@@ -349,8 +374,8 @@ export default function SpaceDetailPage({
             {!directory && <SpaceReviews space={space} />}
 
             {!directory && (
-            <section aria-labelledby="hours-heading">
-              <h2 id="hours-heading" className="text-xl font-semibold text-ink">Opening hours and rules</h2>
+            <Reveal as="section" aria-labelledby="hours-heading">
+              <h2 id="hours-heading" className={sectionHeadingClass}>Opening hours and rules</h2>
               {space.operating_hours.open && space.operating_hours.close ? (
                 <p className="mt-3 flex items-center gap-2 text-base text-ink">
                   <Clock className="h-5 w-5 text-ink-subtle" aria-hidden="true" />
@@ -369,11 +394,11 @@ export default function SpaceDetailPage({
                   ))}
                 </ul>
               )}
-            </section>
+            </Reveal>
             )}
 
             {!directory && (
-            <section aria-labelledby="host-heading" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5">
+            <section aria-labelledby="host-heading" className="flex items-center gap-4 rounded-lg border border-line bg-surface p-6">
               {space.owner_avatar ? (
                 <SafeImage
                   src={space.owner_avatar}
@@ -391,7 +416,7 @@ export default function SpaceDetailPage({
                 </span>
               )}
               <div>
-                <h2 id="host-heading" className="text-base font-semibold text-ink">
+                <h2 id="host-heading" className="font-display text-lg leading-snug text-ink">
                   Hosted by {space.owner_name || "a SpaceGo host"}
                 </h2>
                 <p className="text-sm text-ink-muted">You can add questions for the host to your booking request.</p>
@@ -504,7 +529,11 @@ function Gallery({
     return (
       <div className="mt-6 grid overflow-hidden rounded-lg bg-accent-soft text-accent-soft-ink sm:grid-cols-[1fr_1.2fr]">
         <div className="flex flex-col justify-end gap-1 p-6 sm:p-8">
-          {figure && <p className="font-display text-4xl leading-none text-ink tabular-nums sm:text-5xl">{figure}</p>}
+          {figure && (
+            <p className="font-display text-4xl leading-none text-ink sm:text-5xl">
+              <CountUp text={figure} />
+            </p>
+          )}
           {place && <p className="text-base text-ink-muted">{place}</p>}
           <p className="sr-only">No photos of {title} yet</p>
         </div>
@@ -583,7 +612,7 @@ function ReviewDetails({ space }: { space: Space }) {
 
   return (
     <section aria-labelledby="review-heading">
-      <h2 id="review-heading" className="text-xl font-semibold text-ink">What SpaceGo checked</h2>
+      <h2 id="review-heading" className={sectionHeadingClass}>What SpaceGo checked</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Recorded by the SpaceGo team{p.inspected_at ? ` on ${formatDate(p.inspected_at)}` : ""}. Conditions can change; confirm anything important with the host.
       </p>

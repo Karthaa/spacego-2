@@ -15,7 +15,7 @@ import { useAuth } from "@/context/AuthContext";
 import { SpaceGoStore } from "@/lib/data/store";
 import { cn } from "@/lib/utils";
 import { PropertyActivationRequest } from "@/types";
-import { Layers, Phone, Mail, DollarSign, CheckCircle2 } from "lucide-react";
+import { Layers, Phone, Mail, IndianRupee, CheckCircle2 } from "lucide-react";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=80";
@@ -124,7 +124,7 @@ export default function PropertyActivationPage() {
     "Passenger Elevator",
     "Restrooms",
   ]);
-  const [expectedBudget, setExpectedBudget] = useState<number | "">(45000);
+  const [expectedBudget, setExpectedBudget] = useState<number | "">("");
   const [preferredModel, setPreferredModel] = useState<PropertyActivationRequest["preferred_model"]>("assisted_activation");
   const [targetTimeline, setTargetTimeline] = useState("Within 60 days");
   const [notes, setNotes] = useState("");
@@ -436,13 +436,13 @@ export default function PropertyActivationPage() {
             <FormSection title="Budget and timeline">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
                 <Input
-                  label="Fit-out budget (USD)"
+                  label="Fit-out budget (₹)"
                   type="number"
                   min={0}
                   value={expectedBudget}
                   onChange={(e) => setExpectedBudget(e.target.value ? Number(e.target.value) : "")}
-                  leftIcon={<DollarSign aria-hidden="true" />}
-                  helperText="Enter 0 if you have no budget yet."
+                  leftIcon={<IndianRupee aria-hidden="true" />}
+                  helperText="In rupees, for example 500000 for ₹5 lakh. Enter 0 if you have no budget yet."
                 />
 
                 <Select

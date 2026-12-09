@@ -1,7 +1,7 @@
 "use client";
 
-import React, { forwardRef, useId } from "react";
-import { ChevronDown } from "lucide-react";
+import React, { forwardRef, useId, useState } from "react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Shared field styling: 44px+ height, 16px text (no iOS zoom), token colours. */
@@ -61,9 +61,13 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, helperText, leftIcon, rightIcon, id, ...props }, ref) => {
+  ({ className, label, error, helperText, leftIcon, rightIcon, id, type, ...props }, ref) => {
     const autoId = useId();
     const inputId = id || autoId;
+    // Password fields get a show/hide toggle (a real button, so it works by keyboard).
+    const isPassword = type === "password";
+    const [showPassword, setShowPassword] = useState(false);
+    const inputType = isPassword && showPassword ? "text" : type;
 
     return (
       <FieldChrome id={inputId} label={label} error={error} helperText={helperText}>
@@ -78,10 +82,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy(inputId, error, helperText)}
-            className={cn(fieldClasses, "h-11", leftIcon && "pl-10", rightIcon && "pr-10", className)}
+            type={inputType}
+            className={cn(fieldClasses, "h-11", leftIcon && "pl-10", (rightIcon || isPassword) && "pr-12", className)}
             {...props}
           />
-          {rightIcon && (
+          {isPassword ? (
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-pressed={showPassword}
+              aria-controls={inputId}
+              disabled={props.disabled}
+              className="absolute right-0.5 flex h-10 w-11 items-center justify-center rounded-md text-ink-subtle transition-colors duration-(--dur-press) hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:cursor-not-allowed [&_svg]:h-4 [&_svg]:w-4"
+            >
+              {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              <span className="sr-only">{showPassword ? "Hide password" : "Show password"}</span>
+            </button>
+          ) : rightIcon && (
             <span className="pointer-events-none absolute right-3.5 flex text-ink-subtle [&_svg]:h-4 [&_svg]:w-4">
               {rightIcon}
             </span>

@@ -810,7 +810,7 @@ export const INITIAL_ACTIVATION_REQUESTS: PropertyActivationRequest[] = [
     approx_square_feet: 4200,
     current_condition: "partially_furnished",
     existing_facilities: ["HVAC Central", "Elevator Access", "Fiber Conduit", "Restrooms"],
-    expected_budget_usd: 65000,
+    expected_budget_usd: 650000,
     preferred_model: "assisted_activation",
     target_timeline: "Within 60 days",
     additional_notes:
@@ -845,7 +845,7 @@ export const INITIAL_ACTIVATION_REQUESTS: PropertyActivationRequest[] = [
     approx_square_feet: 2800,
     current_condition: "bare_shell",
     existing_facilities: ["Dedicated Substation", "Passenger Lift", "Covered Parking"],
-    expected_budget_usd: 35000,
+    expected_budget_usd: 350000,
     preferred_model: "assisted_activation",
     target_timeline: "Within 90 days",
     additional_notes:
@@ -878,7 +878,7 @@ export const INITIAL_ACTIVATION_REQUESTS: PropertyActivationRequest[] = [
     approx_square_feet: 1800,
     current_condition: "needs_renovation",
     existing_facilities: ["Ground Floor Street Access", "Basement Storage"],
-    expected_budget_usd: 80000,
+    expected_budget_usd: 800000,
     preferred_model: "managed_partner",
     target_timeline: "Flexible",
     additional_notes:

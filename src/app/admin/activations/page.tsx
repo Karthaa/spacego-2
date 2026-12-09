@@ -199,7 +199,7 @@ export default function AdminActivationsPage() {
 
                   <p className="text-sm text-ink-muted">
                     {humanize(req.property_type)} · {req.approx_square_feet.toLocaleString()} sq ft ·{" "}
-                    {humanize(req.current_condition)} · Budget {formatCurrency(req.expected_budget_usd)}
+                    {humanize(req.current_condition)} · Budget {formatCurrency(req.expected_budget_usd, "INR")}
                   </p>
 
                   {req.admin_notes && (

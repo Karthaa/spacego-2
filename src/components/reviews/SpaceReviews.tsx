@@ -8,6 +8,8 @@ import { SpaceGoStore } from "@/lib/data/store";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
+import { sectionHeadingClass } from "@/components/ui/Heading";
+import { cn } from "@/lib/utils";
 
 function monthYear(iso: string): string {
   const d = new Date(iso);
@@ -98,7 +100,7 @@ export function SpaceReviews({ space }: { space: Space }) {
 
   return (
     <section aria-labelledby="guest-reviews-heading">
-      <h2 id="guest-reviews-heading" className="flex flex-wrap items-baseline gap-x-3 text-xl font-semibold text-ink">
+      <h2 id="guest-reviews-heading" className={cn("flex flex-wrap items-baseline gap-x-3", sectionHeadingClass)}>
         Guest reviews
         {current && current.summary.review_count > 0 && current.summary.average_rating !== null && (
           <span className="flex items-center gap-2 text-base font-medium text-ink">

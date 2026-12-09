@@ -103,7 +103,7 @@ export function SpaceCard({ space, isFavorited, onFavoriteToggle, layout = "grid
           "grid grid-cols-1 gap-4 rounded-lg border border-line bg-surface p-3 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm sm:grid-cols-[16rem_1fr]"
       )}
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
+      <div className="sg-lift relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
         {directory ? (
           // No photo of this venue exists on SpaceGo, so show its type as a floor plan
           // instead of a stock photo that could pass for the place.

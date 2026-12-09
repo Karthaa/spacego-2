@@ -74,7 +74,8 @@ export const viewport: Viewport = {
 
 // Runs before first paint so a stored theme choice never flashes. Without a
 // stored choice the CSS follows prefers-color-scheme.
-const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+// Also marks the page as scripted (data-js), so image fade-in never hides photos without JavaScript.
+const themeScript = `(function(){document.documentElement.setAttribute("data-js","");try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY
 )});if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`;
 

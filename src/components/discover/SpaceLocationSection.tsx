@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import type { Space } from "@/types";
 import type { LatLng } from "@/lib/geo";
+import { sectionHeadingClass } from "@/components/ui/Heading";
 import { SpaceGoStore } from "@/lib/data/store";
 
 const SpaceAreaMap = dynamic(() => import("./SpaceAreaMap"), {
@@ -41,7 +42,7 @@ export function SpaceLocationSection({ space }: { space: Space }) {
 
   return (
     <section aria-labelledby="location-heading">
-      <h2 id="location-heading" className="text-xl font-semibold text-ink">Where you&apos;ll be</h2>
+      <h2 id="location-heading" className={sectionHeadingClass}>Where you&apos;ll be</h2>
       <p className="mt-2 flex items-start gap-2 text-base text-ink-muted">
         <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-ink-subtle" aria-hidden="true" />
         <span>
