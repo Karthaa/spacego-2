@@ -9,16 +9,16 @@ test("home shows tiles for every type, including Parking and Auditoriums", async
   await page.goto("/");
   const browse = page.locator("section", { has: page.locator("#browse-heading") });
   await expect(browse.getByRole("link")).toHaveCount(1 + 8); // "All spaces" + 8 types
-  // Photo URLs are checked by id rather than by loading them, so the test
-  // doesn't depend on Unsplash being reachable.
+  // Each type tile shows SpaceGo's floor plan for that type, not a stock photo.
   const tiles = [
-    ["Auditoriums", "auditorium", "photo-1540575467063-178a50c2df87"],
-    ["Parking", "parking", "photo-1506521781263-d8422e82f27a"],
+    ["Auditoriums", "auditorium"],
+    ["Parking", "parking"],
   ] as const;
-  for (const [label, id, photo] of tiles) {
+  for (const [label, id] of tiles) {
     const tile = browse.getByRole("link", { name: new RegExp(`^${label}`) });
     await expect(tile).toHaveAttribute("href", `/spaces?category=${id}`);
-    await expect(tile.locator("img")).toHaveAttribute("src", new RegExp(photo));
+    await expect(tile.locator("svg.sg-plan")).toHaveCount(1);
+    await expect(tile.locator("img")).toHaveCount(0);
   }
 });
 
@@ -129,4 +129,15 @@ test("home shows bookable spaces first, then real venues by type with counts", a
 
   const browse = page.locator("section", { has: page.locator("#browse-heading") });
   await expect(browse.getByRole("link", { name: /^Parking/ })).toContainText(/\d+ places?/);
+});
+
+test("directory venues show a floor plan, never a photo that could pass for the place", async ({ page }) => {
+  await page.goto("/spaces");
+  const card = page.locator("article", { hasText: "Ernakulam Town Hall" });
+  await expect(card.locator("svg.sg-plan")).toHaveCount(1);
+  await expect(card.locator("img")).toHaveCount(0);
+
+  await page.goto("/spaces/demo-kochi-10");
+  await expect(page.locator("main svg.sg-plan").first()).toBeVisible();
+  await expect(page.getByText("illustrative", { exact: false })).toHaveCount(0);
 });

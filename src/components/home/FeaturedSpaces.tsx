@@ -126,7 +126,6 @@ function DirectorySection({ spaces, headingId }: { spaces: Space[]; headingId: s
     <section aria-labelledby={headingId} className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
       <SectionHeader
         id={headingId}
-        eyebrow="Kochi's spaces, in one place"
         title="Find the right venue"
         description="Real coworking spaces, auditoriums, event venues and car parks across Kochi. Most haven't joined SpaceGo yet: ask for one and we'll invite the venue to list it."
         action={{ href: type === "all" ? "/spaces" : `/spaces?category=${type}`, label: `See all ${countFor(type)}` }}

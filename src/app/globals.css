@@ -17,10 +17,10 @@
  */
 
 @theme {
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-text-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   /* Display serif: marketing headlines and listing titles only, never UI. */
-  --font-display: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-display: var(--font-display-sans), var(--font-text-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Radii: 8 / 12 / 16 / 24 (+ rounded-full for pills). */
   --radius-sm: 8px;
@@ -98,6 +98,25 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * Display type (Bricolage Grotesque): bold and tight by default, so a bare
+ * `font-display` reads as a headline. A weight or tracking utility on the
+ * element still wins, because utilities sit in a later layer.
+ */
+@layer base {
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-optical-sizing: auto;
+  }
+}
+
+/* Numbers that get compared (prices, capacity, counts) line up. */
+.tabular-nums,
+[data-figure] {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Visible keyboard focus everywhere, even on elements without their own ring. */
@@ -595,4 +614,34 @@ body {
 
 .sg-pin:active {
   cursor: grabbing;
+}
+
+/*
+ * Floor plans (components/brand/SpacePlan.tsx): lines in the current colour,
+ * the booked block in the accent. Hover or keyboard focus on the card lifts
+ * the block a little, so the card answers the pointer without moving.
+ */
+.sg-plan .block {
+  fill: var(--color-accent);
+  transition: transform 180ms var(--ease-standard, ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sg-plan .block-stroke {
+  stroke: var(--color-accent);
+  transition: stroke-width 180ms var(--ease-standard, ease);
+}
+.group:hover .sg-plan .block,
+.group:focus-visible .sg-plan .block {
+  transform: translate(-2px, -2px) scale(1.06);
+}
+.group:hover .sg-plan .block-stroke,
+.group:focus-visible .sg-plan .block-stroke {
+  stroke-width: 8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-plan .block,
+  .sg-plan .block-stroke {
+    transition: none;
+  }
 }

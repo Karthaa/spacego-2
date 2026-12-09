@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/navigation/Footer";
 import { siteOrigin } from "@/lib/site";
-import { ArrowRight, Bot, LockKeyhole, Sparkles, SquareTerminal } from "lucide-react";
+import { ArrowRight, Bot, LockKeyhole, SquareTerminal } from "lucide-react";
 import { CopyField, CopyIconButton } from "@/components/ui/CopyField";
 
 export const metadata: Metadata = {
@@ -46,11 +46,7 @@ export default function BookWithAiPage() {
         {/* Hero: what it is, and the one thing to copy */}
         <section aria-labelledby="ai-heading" className="border-b border-line bg-surface">
           <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Book with AI
-            </p>
-            <h1 id="ai-heading" className="mt-3 max-w-3xl font-display text-5xl leading-[1.05] text-ink sm:text-6xl">
+            <h1 id="ai-heading" className="max-w-3xl font-display text-[2.4rem] leading-[1.04] text-ink sm:text-[3.4rem]">
               Book a space from your AI assistant
             </h1>
             <p className="mt-5 max-w-2xl text-lg text-ink-muted">

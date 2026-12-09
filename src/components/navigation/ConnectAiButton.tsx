@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Plug } from "lucide-react";
 import { CopyField } from "@/components/ui/CopyField";
 import { siteOrigin } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export function ConnectAiButton() {
             : "border-transparent text-ink-muted hover:bg-surface-muted hover:text-ink"
         )}
       >
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <Plug className="h-4 w-4" aria-hidden="true" />
         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Connect AI</span>
       </button>
 
@@ -65,10 +65,10 @@ export function ConnectAiButton() {
             Add SpaceGo to Claude, ChatGPT or any assistant that supports MCP, then ask for a space in your own words.
           </p>
 
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-subtle">Connector address</p>
+          <p className="mt-4 text-sm font-medium text-ink">Connector address</p>
           <CopyField value={server} label="connector address" className="mt-1.5" />
 
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+          <p className="mt-4 text-sm font-medium text-ink">
             Prompt for coding agents (Claude Code, Cursor)
           </p>
           <CopyField value={agentPrompt} label="agent prompt" mono={false} className="mt-1.5" />

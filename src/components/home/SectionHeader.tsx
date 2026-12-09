@@ -3,17 +3,15 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Home section header: display-serif title, one muted line, optional link right. */
+/** Home section header: display title, one muted line, optional link right. */
 export function SectionHeader({
   id,
-  eyebrow,
   title,
   description,
   action,
   className,
 }: {
   id: string;
-  eyebrow?: string;
   title: string;
   description?: string;
   action?: { href: string; label: string };
@@ -21,11 +19,8 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
-      <div className="max-w-2xl">
-        {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
-        )}
-        <h2 id={id} className={cn("font-display text-4xl leading-tight text-ink sm:text-5xl", eyebrow && "mt-2")}>
+      <div className="max-w-3xl">
+        <h2 id={id} className="font-display text-3xl leading-[1.08] text-ink sm:text-[2.6rem]">
           {title}
         </h2>
         {description && <p className="mt-3 text-base text-ink-muted sm:text-lg">{description}</p>}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { SpaceGoDataProvider } from "@/context/SpaceGoDataProvider";
@@ -9,9 +9,12 @@ import { isTestSite, siteOrigin, siteUrl } from "@/lib/site";
 import { jsonLdString, siteJsonLd } from "@/lib/seo/jsonld";
 import { TestSiteBanner } from "@/components/navigation/TestSiteBanner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Text and interface: Schibsted Grotesk, a newspaper grotesk that stays
+// readable at small sizes and has more character than the default UI fonts.
+const textSans = Schibsted_Grotesk({
+  variable: "--font-text-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -19,11 +22,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Display serif for marketing headlines and listing titles (font-display).
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+// Display: Bricolage Grotesque for headlines, listing titles and the big
+// numbers (capacity, price). Its optical sizes keep it tight when large.
+const displaySans = Bricolage_Grotesque({
+  variable: "--font-display-sans",
   subsets: ["latin"],
-  weight: "400",
   display: "swap",
 });
 
@@ -84,7 +87,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+      className={`${textSans.variable} ${geistMono.variable} ${displaySans.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

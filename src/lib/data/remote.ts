@@ -170,7 +170,7 @@ const NOT_CONFIGURED: RemoteResult<never> = {
  * already written for end users, so they are passed through unchanged.
  */
 export function friendlyError(error: PostgrestLikeError | null | undefined): string {
-  if (!error) return "Something went wrong. Please try again.";
+  if (!error) return "SpaceGo couldn't finish that. Check your connection and try again.";
 
   const code = error.code ?? "";
   const message = (error.message ?? "").trim();
@@ -203,7 +203,7 @@ export function friendlyError(error: PostgrestLikeError | null | undefined): str
     return "Your session has expired. Please sign in again.";
   }
 
-  return message || "Something went wrong. Please try again.";
+  return message || "SpaceGo couldn't finish that. Check your connection and try again.";
 }
 
 function failure(error: unknown, context: string): { ok: false; error: string } {

@@ -9,6 +9,7 @@ import { capacityUnit, categoryNoun } from "@/lib/categories";
 import { isWholeVenue } from "@/lib/pricing";
 import { cn, formatCurrency } from "@/lib/utils";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SpacePlan } from "@/components/brand/SpacePlan";
 import { headlinePrice } from "@/components/common/SpaceCard";
 import { DIRECTORY_LABEL, isDirectoryListing } from "@/lib/directory";
 
@@ -65,14 +66,21 @@ export const NearbyCard = forwardRef<HTMLElement, NearbyCardProps>(function Near
           row ? "aspect-square w-24 sm:w-28" : "aspect-[3/2] w-full lg:aspect-square lg:w-36 xl:aspect-[3/2] xl:w-full"
         )}
       >
-        <SafeImage
-          fill
-          src={cover?.url || FALLBACK_IMAGE}
-          alt={cover?.caption || space.title}
-          width={600}
-          height={450}
-          sizes={row ? "7rem" : "(min-width: 1280px) 22vw, (min-width: 1024px) 9rem, (min-width: 640px) 45vw, 100vw"}
-        />
+        {directory ? (
+          // No photo of this venue on SpaceGo: show its type as a floor plan, not a stock photo.
+          <div className="absolute inset-0 flex items-center justify-center bg-accent-soft text-accent-soft-ink">
+            <SpacePlan category={space.category} className="h-auto w-[72%]" />
+          </div>
+        ) : (
+          <SafeImage
+            fill
+            src={cover?.url || FALLBACK_IMAGE}
+            alt={cover?.caption || space.title}
+            width={600}
+            height={450}
+            sizes={row ? "7rem" : "(min-width: 1280px) 22vw, (min-width: 1024px) 9rem, (min-width: 640px) 45vw, 100vw"}
+          />
+        )}
         {directory ? (
           <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-[#ffffff]/95 px-2 py-0.5 text-xs font-semibold text-neutral-900 shadow-sm">
             {DIRECTORY_LABEL}

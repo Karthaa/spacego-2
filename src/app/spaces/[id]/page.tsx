@@ -25,6 +25,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SpacePlan } from "@/components/brand/SpacePlan";
 import { SpaceLocationSection } from "@/components/discover/SpaceLocationSection";
 import { SpaceReviews } from "@/components/reviews/SpaceReviews";
 import { ReportListing } from "@/components/trust/ReportListing";
@@ -40,13 +41,7 @@ import { Booking, Space } from "@/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { headlinePrice } from "@/components/common/SpaceCard";
 import { DemandRequestModal } from "@/components/common/DemandRequestModal";
-import {
-  DIRECTORY_LABEL,
-  directoryDescription,
-  directorySource,
-  isDirectoryListing,
-  venueNoun,
-} from "@/lib/directory";
+import { DIRECTORY_LABEL, directoryDescription, directorySource, isDirectoryListing, venueNoun, shortPlace } from "@/lib/directory";
 
 type DurationType = "hourly" | "daily" | "monthly";
 
@@ -148,7 +143,8 @@ export default function SpaceDetailPage({
     );
   }
 
-  const images = space.images.length > 0 ? space.images : [];
+  // Directory listings have no photos of the venue, so they show its floor plan instead.
+  const images = space.images.length > 0 && !isDirectoryListing(space) ? space.images : [];
   // The street address is public only when the host chose to show it; the
   // database also strips it from public reads otherwise.
   const streetAddress = space.location.address_visibility === "exact" ? space.location.address : "";
@@ -211,7 +207,7 @@ export default function SpaceDetailPage({
         {/* Title */}
         <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">{space.title}</h1>
+            <h1 className="font-display text-3xl leading-[1.08] text-ink sm:text-[2.6rem]">{space.title}</h1>
             {/* No ratings: there is no reviews feature yet (stored values are demo data). */}
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ink-muted">
               {place && (
@@ -246,8 +242,7 @@ export default function SpaceDetailPage({
           >
             <p>
               <strong className="font-semibold text-ink">{DIRECTORY_LABEL}.</strong> This is a real{" "}
-              {venueNoun(space.category)} in Kochi, but it can&apos;t be booked here yet. The photos
-              are illustrative, not of this venue.
+              {venueNoun(space.category)} in Kochi, but it can&apos;t be booked here yet.
             </p>
             <Button size="sm" variant="outline" className="shrink-0" onClick={() => setAskOpen(true)}>
               Ask SpaceGo for this space
@@ -256,7 +251,14 @@ export default function SpaceDetailPage({
         )}
 
         {/* Gallery */}
-        <Gallery images={images} title={space.title} onOpen={setGalleryIndex} />
+        <Gallery
+          images={images}
+          title={space.title}
+          onOpen={setGalleryIndex}
+          category={space.category}
+          figure={space.capacity > 0 ? capacityLabel(space.category, space.capacity) : undefined}
+          place={shortPlace(space)}
+        />
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_24rem]">
           <div className="min-w-0 space-y-10">
@@ -485,16 +487,30 @@ function Gallery({
   images,
   title,
   onOpen,
+  category,
+  figure,
+  place,
 }: {
   images: Space["images"];
   title: string;
   onOpen: (index: number) => void;
+  category: Space["category"];
+  /** "700 seats", "Up to 120 vehicles": shown large beside the plan. */
+  figure?: string;
+  place?: string;
 }) {
   if (images.length === 0) {
+    // No photos: the space's floor plan, its size and where it is. Never a stock photo.
     return (
-      <div className="mt-6 flex aspect-[16/9] items-center justify-center rounded-lg bg-surface-muted text-ink-subtle sm:aspect-[21/9]">
-        <Building2 className="h-10 w-10" aria-hidden="true" />
-        <span className="sr-only">No photos yet</span>
+      <div className="mt-6 grid overflow-hidden rounded-lg bg-accent-soft text-accent-soft-ink sm:grid-cols-[1fr_1.2fr]">
+        <div className="flex flex-col justify-end gap-1 p-6 sm:p-8">
+          {figure && <p className="font-display text-4xl leading-none text-ink tabular-nums sm:text-5xl">{figure}</p>}
+          {place && <p className="text-base text-ink-muted">{place}</p>}
+          <p className="sr-only">No photos of {title} yet</p>
+        </div>
+        <div className="flex items-center justify-center p-4 sm:p-6">
+          <SpacePlan category={category} className="h-auto w-full max-w-md" />
+        </div>
       </div>
     );
   }

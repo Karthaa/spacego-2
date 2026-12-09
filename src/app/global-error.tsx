@@ -28,13 +28,13 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
-        <title>Something went wrong · SpaceGo</title>
+        <title>SpaceGo couldn&apos;t load</title>
         <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-16">
           <Logo size="md" />
           <div role="alert" className="mt-8 rounded-lg border border-line bg-surface p-6 sm:p-8">
             <h1 className="text-2xl font-semibold tracking-tight text-ink">SpaceGo couldn&apos;t load</h1>
             <p className="mt-3 text-base text-ink-muted">
-              Something went wrong on our side. Try again, and if it keeps happening, come back in a few
+              The problem is on our side, not yours. Try again, and if it keeps happening, come back in a few
               minutes.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">

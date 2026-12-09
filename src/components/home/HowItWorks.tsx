@@ -23,14 +23,11 @@ export function HowItWorks() {
       aria-labelledby="how-heading"
       className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8"
     >
-      <SectionHeader id="how-heading" eyebrow="How it works" title="Booking, without the back-and-forth" />
+      <SectionHeader id="how-heading" title="Booking, without the back-and-forth" />
       <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
-        {STEPS.map((step, index) => (
+        {STEPS.map((step) => (
           <li key={step.title} className="border-t border-line-strong pt-5">
-            <span aria-hidden="true" className="font-mono text-sm tabular-nums text-ink-subtle">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-3 text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
+            <h3 className="font-display text-xl text-ink">{step.title}</h3>
             <p className="mt-2 text-base text-ink-muted">{step.body}</p>
           </li>
         ))}

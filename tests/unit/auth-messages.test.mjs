@@ -10,7 +10,7 @@ test("known Supabase errors get friendly messages", () => {
 
 test("errors from API calls fall back to Supabase's own wording", () => {
   assert.equal(authErrorMessage("Signups not allowed for this instance"), "Signups not allowed for this instance");
-  assert.equal(authErrorMessage(""), "Something went wrong. Please try again.");
+  assert.equal(authErrorMessage(""), "SpaceGo couldn't finish that. Check your connection and try again.");
 });
 
 test("text from a crafted link is never repeated on the page", () => {
