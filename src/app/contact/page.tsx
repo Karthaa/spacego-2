@@ -25,6 +25,18 @@ export default function ContactPage() {
         )}
       </section>
       <section>
+        <h2>Who runs SpaceGo</h2>
+        <p>
+          SpaceGo is founded, designed and built by <strong>SREEHARI S KARTHA</strong>, from Kochi, Kerala.
+          SpaceGo is running as a trial in Kochi first. To list a space, partner with us or share
+          feedback, write to the address above, or find the founder on{" "}
+          <a href="https://github.com/Karthaa" target="_blank" rel="noopener noreferrer">
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
+      </section>
+      <section>
         <h2>A problem with a listing</h2>
         <p>
           If a listing looks wrong or unsafe, use <strong>Report this listing</strong> on its page. Reports

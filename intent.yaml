@@ -176,6 +176,8 @@ components:
           env:
             # Build-time public values per environment (NEXT_PUBLIC_*, VITE_*, PUBLIC_*).
             NEXT_PUBLIC_SITE_URL: https://spacego-stage.kartha.workers.dev
+            # Public contact address, shown on /contact, /privacy and /terms (owner's request).
+            NEXT_PUBLIC_CONTACT_EMAIL: sreehariskartha123@gmail.com
             # Supabase project: SpaceGo-Staging. Public browser values.
             NEXT_PUBLIC_SUPABASE_URL: https://itbpynkutqdrxspazaxr.supabase.co
             NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_fVPWLNkSFXgApcvHJXSfdw_I4r551XO
@@ -187,6 +189,7 @@ components:
           profile: verify
           env:
             NEXT_PUBLIC_SITE_URL: https://spacego.kartha.workers.dev
+            NEXT_PUBLIC_CONTACT_EMAIL: sreehariskartha123@gmail.com
             # Supabase project: spacego-dev (temporary prod backend until a
             # dedicated production project exists). Public browser values.
             NEXT_PUBLIC_SUPABASE_URL: https://hxsstsfsqlzqhtfizbcq.supabase.co
