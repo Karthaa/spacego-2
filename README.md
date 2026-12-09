@@ -208,11 +208,11 @@ open-source licence, so it may not be reused without permission.
 ## Who built it
 
 <p align="center">
-  <img src="docs/assets/sri-hari-s-karta.png" alt="Photo of Sri Hari S. Karta, founder of SpaceGo" width="160" height="160">
+  <img src="docs/assets/sreehari-s-kartha.png" alt="Photo of SREEHARI S KARTHA, founder of SpaceGo" width="160" height="160">
 </p>
 
 <p align="center">
-  <strong>Sri Hari S. Karta</strong><br>
+  <strong>SREEHARI S KARTHA</strong><br>
   Founder, designer and builder of SpaceGo · Kochi, Kerala<br>
   <a href="https://github.com/Karthaa">@Karthaa on GitHub</a>
 </p>
