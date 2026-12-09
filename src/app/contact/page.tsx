@@ -32,6 +32,10 @@ export default function ContactPage() {
           feedback, write to the address above, or find the founder on{" "}
           <a href="https://github.com/Karthaa" target="_blank" rel="noopener noreferrer">
             GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          or{" "}
+          <a href="https://www.linkedin.com/in/sreehariskartha/" target="_blank" rel="noopener noreferrer">
+            LinkedIn<span className="sr-only"> (opens in a new tab)</span>
           </a>
           .
         </p>
