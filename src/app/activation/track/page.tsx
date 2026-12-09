@@ -12,7 +12,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Ca
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SpaceGoStore } from "@/lib/data/store";
 import { PropertyActivationRequest, ActivationStatus } from "@/types";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSpaceGoVersion } from "@/context/SpaceGoDataProvider";
 import { Search, CheckCircle2, AlertTriangle, MapPin, FileText, Plus } from "lucide-react";
@@ -447,7 +447,7 @@ function TrackActivationContent() {
                         <div>
                           <dt className="text-sm text-ink-muted">Fit-out budget</dt>
                           <dd className="mt-0.5 text-base text-ink">
-                            ${selectedRequest.expected_budget_usd.toLocaleString()}
+                            {formatCurrency(selectedRequest.expected_budget_usd, "INR")}
                           </dd>
                         </div>
                       </dl>

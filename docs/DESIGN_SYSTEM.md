@@ -47,10 +47,13 @@ warmed to match.
 
 ## Typography
 
-- **Display: Instrument Serif 400** (`font-display`). Marketing headlines only:
-  the home hero, home section titles, and listing titles. Never for UI labels.
-- **Interface: Geist** (`font-sans`). Everything else. Body 16/24. Labels 14/20
-  medium. Headings in sans use `tracking-tight` (about -0.02em).
+- **Display: Bricolage Grotesque 700** (`font-display`, -0.03em). Headlines,
+  section titles, listing titles, prices and capacity figures. Never for UI labels.
+- **Interface: Schibsted Grotesk** (`font-sans`). Everything else. Body 16/24.
+  Labels 14/20 medium. No tracked capitals above headings.
+- **Codes: Geist Mono** (`font-mono`).
+- **Money:** `formatCurrency` shows rupees with Indian grouping (₹1,50,000) by
+  default.
 - Scale: 12 (meta) · 14 (labels, card meta) · 16 (body) · 18 (lead) · 24 · 32 ·
   40 · 56/64 (hero, display).
 - Nothing below 12 px.
@@ -78,11 +81,12 @@ Two elevations: `shadow-sm` (hairline lift for cards on hover) and `shadow-md`
   a visible label.
 - **Category rail**: a horizontally scrolling row of icon + label chips under the
   hero; each opens the search filtered to that type.
-- **Space card**: 4:3 photo (16 px radius) first. On the photo: one pill badge
+- **Space card**: 4:3 photo (16 px radius) first; venues not on SpaceGo yet show
+  their type's floor plan (`SpacePlan`) instead of a photo. On the photo: one pill badge
   top-left ("Demo" on demo listings, otherwise Instant Book) and a save button
-  top-right. Demo listings never show a verification tier, rating or reviews. Below: uppercase type eyebrow, title, place, capacity, and the price
+  top-right. Demo listings never show a verification tier, rating or reviews. Below: type in sentence case, title, place, capacity, and the price
   per unit in bold. The whole card is one link.
-- **Section header**: display-serif title, one muted sentence, optional "See
+- **Section header**: display title, one muted sentence, optional "See
   all" link on the right.
 - **Buttons**: pill shaped. Primary is the accent; secondary actions are outline
   or ghost. 44 px minimum touch target on coarse pointers.

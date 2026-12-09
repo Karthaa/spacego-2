@@ -216,6 +216,7 @@ export interface PropertyActivationRequest {
     | "bare_shell"
     | "needs_renovation";
   existing_facilities: string[];
+  /** Fit-out budget in rupees. The column keeps its old name so the schema and API stay the same. */
   expected_budget_usd: number;
   preferred_model: "self_managed" | "assisted_activation" | "managed_partner";
   target_timeline: string;
