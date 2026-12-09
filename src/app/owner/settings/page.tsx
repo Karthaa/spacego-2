@@ -9,7 +9,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import type { UserProfile } from "@/types";
-import { Building2, Info, Mail, Phone, User } from "lucide-react";
+import { Building2, Mail, Phone, User } from "lucide-react";
+import Link from "next/link";
+import { FeeExample, TickList } from "@/components/terms/HostTerms";
+import { HOST_SUMMARY } from "@/lib/host-terms";
 
 export default function OwnerSettingsPage() {
   const { user } = useAuth();
@@ -35,15 +38,19 @@ export default function OwnerSettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Payouts and cancellation policy</CardTitle>
+          <CardTitle>Fees, payment and cancellations</CardTitle>
+          <CardDescription>The terms every SpaceGo listing runs on. Choose a cancellation policy on each listing.</CardDescription>
         </CardHeader>
-        <div className="flex gap-3 rounded-md bg-surface-muted p-4 text-sm text-ink-muted">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
-          <p>
-            You can&apos;t add payout details or choose a cancellation policy in SpaceGo yet. Nothing is collected or
-            paid out through this page.
-          </p>
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <TickList points={HOST_SUMMARY} />
+          <FeeExample />
         </div>
+        <p className="mt-5 text-sm text-ink-muted">
+          <Link href="/fees" className="font-medium text-accent underline underline-offset-2">
+            Read the full terms
+          </Link>{" "}
+          for refunds, no-shows, taxes and what happens when online payment arrives.
+        </p>
       </Card>
     </div>
   );
@@ -123,7 +130,7 @@ function OwnerProfileForm({ user }: { user: UserProfile }) {
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+1 555 000 0000"
+            placeholder="+91 98765 43210"
             autoComplete="tel"
             leftIcon={<Phone />}
           />

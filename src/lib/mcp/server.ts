@@ -3,6 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { CATEGORY_IDS, categoryNoun } from "@/lib/categories";
 import { siteOrigin } from "@/lib/site";
+import { GUEST_PAYMENT_NOTE } from "@/lib/host-terms";
 import { RADIUS_OPTIONS_KM } from "@/lib/geo";
 import {
   DURATION_TYPES,
@@ -381,7 +382,7 @@ export function createSpaceGoMcpServer(): McpServer {
           what_happens_next: c.space.instant_book
             ? "They sign in on SpaceGo and confirm; the booking is confirmed straight away with an access code."
             : "They sign in on SpaceGo and send the request; the host accepts or declines, and SpaceGo lets them know.",
-          payment: "No payment is taken on SpaceGo today; the host arranges payment.",
+          payment: GUEST_PAYMENT_NOTE,
         };
         return ok(data, `Booking link for ${c.space.title}, ${data.starts}: ${link}`);
       })

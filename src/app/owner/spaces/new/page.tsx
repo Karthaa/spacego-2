@@ -70,11 +70,16 @@ export default function NewWorkspaceListingPage() {
         <p>
           After you submit, the SpaceGo team checks the listing and either approves it or tells you what to change.
           Approved listings appear as <span className="font-medium text-ink">New listing</span>; review levels such as
-          &ldquo;Reviewed by SpaceGo&rdquo; are set separately by the team.
+          &ldquo;Reviewed by SpaceGo&rdquo; are set separately by the team. Listing is free, and you keep 100% of
+          your price: see{" "}
+          <Link href="/fees" className="font-medium text-accent underline underline-offset-2">
+            fees, payment and cancellations
+          </Link>
+          .
         </p>
       </div>
 
-      <SpaceForm mode="create" onSubmit={handleSubmit} submitLabel="Submit for review" />
+      <SpaceForm mode="create" onSubmit={handleSubmit} submitLabel="Submit for review" requireAgreement />
     </div>
   );
 }

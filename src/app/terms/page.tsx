@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, InfoPage } from "@/components/layout/InfoPage";
 import { contactEmail } from "@/lib/site";
+import { CHANGE_NOTICE_DAYS, HOST_COMMISSION_PERCENT, REFUND_DAYS, SERVICE_FEE_PERCENT, STATEMENT_DUE_DAYS, TERMS_UPDATED } from "@/lib/host-terms";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -14,7 +15,7 @@ export default function TermsPage() {
   return (
     <InfoPage
       title="Terms of use"
-      updated="2 December 2026"
+      updated={TERMS_UPDATED}
       intro="These terms apply when you use SpaceGo, as a guest looking for a space or as a host listing one. By creating an account or making a booking request, you agree to them."
     >
       <section>
@@ -39,16 +40,37 @@ export default function TermsPage() {
             Instant Book.
           </li>
           <li>
-            SpaceGo does not take payment at present. You pay the host directly, and any refund is agreed
-            with the host.
+            Prices are set by hosts. Guests pay the host&apos;s price plus a {SERVICE_FEE_PERCENT}% SpaceGo
+            service fee, and see both before they book.
+          </li>
+          <li>
+            SpaceGo does not take payment online at present. The guest pays the host the booking total shown
+            in SpaceGo, at the space or as they agree. Extras must be agreed in writing before the booking.
           </li>
           <li>
             Each listing shows the host&apos;s cancellation policy (flexible, moderate or strict) next to the
-            price. Hosts agree to honour the policy they choose. Where none is shown, agree cancellation
+            price, and hosts agree to honour it. Refunds are due within {REFUND_DAYS} days, and the service
+            fee is always refunded when a booking is cancelled. Where no policy is shown, agree cancellation
             terms with the host before you book.
           </li>
-          <li>Prices are set by hosts. Check the listing and confirm any extra charges with the host.</li>
+          <li>If a host cancels a confirmed booking, the guest gets back everything they paid.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Fees for hosts</h2>
+        <ul>
+          <li>Listing a space is free, and SpaceGo takes {HOST_COMMISSION_PERCENT}% brokerage from the host&apos;s price.</li>
+          <li>
+            The host collects the service fee with the booking total. SpaceGo sends a monthly statement of the
+            fees on completed bookings, payable within {STATEMENT_DUE_DAYS} days. No fee is due on declined or
+            cancelled bookings.
+          </li>
+          <li>Hosts are responsible for taxes on what they charge, including GST where they are registered.</li>
+          <li>We give hosts at least {CHANGE_NOTICE_DAYS} days&apos; notice before fees change.</li>
+        </ul>
+        <p>
+          The full details, with an example, are on <Link href="/fees">fees, payment and cancellations</Link>.
+        </p>
       </section>
       <section>
         <h2>Hosts</h2>

@@ -19,6 +19,7 @@ const PUBLIC_ROUTES: Entry[] = [
   { path: "/activation/track", changeFrequency: "monthly", priority: 0.4 },
   { path: "/auth/login", changeFrequency: "yearly", priority: 0.3 },
   { path: "/auth/register", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/fees", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
