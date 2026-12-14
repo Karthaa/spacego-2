@@ -74,14 +74,15 @@ export async function requireProfile(target: string): Promise<UserProfile> {
 }
 
 /**
- * Requires a verified session whose protected profile role matches `role`.
- * Unauthorized roles are redirected to their own portal, never to a page they
- * cannot access.
+ * Requires a verified session whose protected profile role is `role` (or one
+ * of `role` when a list is given). Unauthorized roles are redirected to their
+ * own portal, never to a page they cannot access.
  */
 export async function requireRole(
-  role: UserRole,
+  role: UserRole | readonly UserRole[],
   target: string
 ): Promise<UserProfile> {
+  const allowed: readonly UserRole[] = typeof role === "string" ? [role] : role;
   const auth = await getServerAuth();
 
   if (!auth) {
@@ -92,7 +93,7 @@ export async function requireRole(
     return loginRedirect(target, "profile_missing");
   }
 
-  if (auth.profile.role !== role) {
+  if (!allowed.includes(auth.profile.role)) {
     redirect(homeForRole(auth.profile.role));
   }
 
