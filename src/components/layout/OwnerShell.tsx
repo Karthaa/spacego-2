@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   TrendingUp,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { RoleShell, type RoleShellNavItem } from "@/components/layout/DashboardShell";
 import type { UserProfile } from "@/types";
@@ -33,12 +34,18 @@ export function OwnerShell({
   profile: UserProfile;
   children: React.ReactNode;
 }) {
+  // Admins can use the host pages to add SpaceGo's own spaces; give them a way back.
+  const navigation =
+    profile.role === "admin"
+      ? [...OWNER_NAVIGATION, { name: "Back to admin", href: "/admin", icon: ShieldCheck }]
+      : OWNER_NAVIGATION;
+
   return (
     <RoleShell
       profile={profile}
       subtitle={profile.company_name || profile.email}
       navLabel="Host"
-      navigation={OWNER_NAVIGATION}
+      navigation={navigation}
       rootHref="/owner"
       help={
         <>

@@ -56,6 +56,7 @@ then production, each as one transaction:
 | `20261209_spacego_space_busy_slots.sql` | Public read-only calendar of confirmed booking times for one published space (no guest details), for the MCP server and the listing page | **not yet** | **not yet** |
 | `20261210_spacego_cancellation_policy.sql` | Each listing's cancellation policy (flexible, moderate, strict or null) in the public read model | **not yet** | **not yet** |
 | `20261211_spacego_directory_listings.sql` | Directory listings ("Not on SpaceGo yet", `is_demo`): only admins add them, they may leave prices, capacity and size empty, and bookings for them are refused | **not yet** | **not yet** |
+| `20261212_spacego_admin_roles.sql` | Admin tools: `spacego_admin_list_profiles()` lists accounts for the admin Users page and `spacego_admin_set_role(user, role)` lets an admin change another account to guest, host or admin (never their own); the account gets a notification | **not yet** | **not yet** |
 
 The dates come from the session reports in `docs/history/` and the checks run
 when each was applied. `tooling/sql/bundle.mjs` can join several files into
@@ -227,7 +228,7 @@ done
 migration. It also warns about any `SECURITY DEFINER` function without a fixed
 `search_path` that was created outside these migrations.
 
-`directory_listings_test.sql` checks `20261211`. `cancellation_policy_test.sql` checks `20261210`. `space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
+`admin_roles_test.sql` checks `20261212`. `directory_listings_test.sql` checks `20261211`. `cancellation_policy_test.sql` checks `20261210`. `space_busy_slots_test.sql` checks `20261209`. `rate_limits_test.sql` checks `20261208`. It resets the counters inside its
 transaction, so for the second or so it runs, other requests that hit the same
 counters wait for it.
 

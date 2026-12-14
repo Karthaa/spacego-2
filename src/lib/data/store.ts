@@ -24,7 +24,10 @@ import {
   ReportReason,
   ListingDocument,
   ListingDocumentKind,
+  AdminAccount,
+  AdminReview,
 } from "@/types";
+import { isAccountRole, roleChangeProblem } from "@/lib/admin/roles";
 import {
   INITIAL_SPACES,
   INITIAL_BOOKINGS,
@@ -1134,6 +1137,71 @@ export const SpaceGoStore = {
     );
     notify();
     return { ok: true, data: null };
+  },
+
+  /** Admin: every guest review, newest first, hidden ones included. */
+  getAllReviews: async (): Promise<StoreResult<AdminReview[]>> => {
+    if (!remoteMode()) {
+      return {
+        ok: true,
+        data: localReviews()
+          .map((r): AdminReview => ({
+            id: r.id,
+            space_id: r.space_id,
+            author_name: r.author_name,
+            rating: r.rating,
+            body: r.body,
+            host_response: r.host_response,
+            host_responded_at: r.host_responded_at,
+            status: r.status,
+            moderation_reason: r.moderation_reason,
+            created_at: r.created_at,
+          }))
+          .sort((a, b) => b.created_at.localeCompare(a.created_at)),
+      };
+    }
+    const rows = await selectRows<AdminReview>(
+      "spacego_space_reviews",
+      "id,space_id,author_name,rating,body,host_response,host_responded_at,status,moderation_reason,created_at",
+      {},
+      "created_at",
+      500
+    );
+    if (!rows.ok) return reviewsNotInstalled(rows.error) ? { ok: true, data: [] } : rows;
+    return rows;
+  },
+
+  /** Admin: every account with its role, newest first. Needs the SpaceGo database. */
+  listAccounts: async (): Promise<StoreResult<AdminAccount[]>> => {
+    if (!remoteMode()) {
+      return { ok: false, error: "Accounts live in the SpaceGo database, which isn't connected on this copy of the site." };
+    }
+    const result = await callRpc<AdminAccount[]>(REMOTE_RPCS.adminListProfiles, {});
+    if (!result.ok) {
+      return reviewsNotInstalled(result.error)
+        ? { ok: false, error: "Account management isn't switched on in the database yet." }
+        : result;
+    }
+    return {
+      ok: true,
+      data: (result.data ?? []).filter((a) => isAccountRole(a.role)),
+    };
+  },
+
+  /** Admin: make another account a guest, host or admin. */
+  setAccountRole: async (account: AdminAccount, role: UserRole): Promise<StoreResult<UserRole>> => {
+    const problem = roleChangeProblem(viewer, account, role);
+    if (problem) return { ok: false, error: problem };
+    if (!remoteMode()) {
+      return { ok: false, error: "Accounts live in the SpaceGo database, which isn't connected on this copy of the site." };
+    }
+    const result = await callRpc<string>(REMOTE_RPCS.adminSetRole, { p_user_id: account.id, p_role: role });
+    if (!result.ok) {
+      return reviewsNotInstalled(result.error)
+        ? { ok: false, error: "Account management isn't switched on in the database yet." }
+        : result;
+    }
+    return { ok: true, data: role };
   },
 
   getSpaceById: (id: string): Space | undefined => {
