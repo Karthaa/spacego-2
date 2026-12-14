@@ -53,6 +53,8 @@ export const REMOTE_RPCS = {
   spaceAddress: "spacego_space_address",
   submitListingForReview: "spacego_submit_listing_for_review",
   reviewListing: "spacego_review_listing",
+  adminListProfiles: "spacego_admin_list_profiles",
+  adminSetRole: "spacego_admin_set_role",
 } as const;
 
 export type RemoteResult<T> =
