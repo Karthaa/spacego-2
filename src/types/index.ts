@@ -291,6 +291,21 @@ export interface SpaceReviewSummary {
   average_rating: number | null;
 }
 
+/** Admin: one account on the Users page. */
+export interface AdminAccount {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  created_at: string | null;
+}
+
+/** Admin: a guest review with its moderation state. */
+export interface AdminReview extends SpaceReview {
+  status: "published" | "hidden";
+  moderation_reason: string | null;
+}
+
 /** The author's own view of a review they wrote (includes moderation state). */
 export interface OwnReview {
   id: string;
