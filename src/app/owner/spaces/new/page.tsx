@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { SpaceGoStore } from "@/lib/data/store";
+import { SpaceGoStore, reviewStateOf } from "@/lib/data/store";
 import { SpaceForm, SpaceFormValues } from "@/components/owner/SpaceForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
@@ -32,6 +32,14 @@ export default function NewWorkspaceListingPage() {
     if (!result.ok) {
       error("Could not create listing", result.error);
       return { ok: false, error: result.error };
+    }
+
+    // Admins review listings themselves, so the database saves theirs as
+    // approved and live straight away; there is nothing to submit.
+    if (user.role === "admin" && reviewStateOf(result.data) === "approved") {
+      success("Listing is live", `${result.data.title} is now on SpaceGo with you as the host.`);
+      router.push("/owner/properties");
+      return { ok: true };
     }
 
     // Saved as a draft; now ask SpaceGo to review it.
