@@ -7,6 +7,7 @@ import { categoryNoun, isCategory } from "@/lib/categories";
 import { siteOrigin } from "@/lib/site";
 import type { DurationType, OperatingHours } from "./booking-rules";
 import { pricedDurations } from "./booking-rules";
+import { withRetry } from "./retry";
 
 /**
  * Read-only access to published SpaceGo listings for the MCP server. It uses
@@ -153,24 +154,26 @@ export interface SearchHit {
 }
 
 export async function searchSpaces(p: SearchParams): Promise<{ hits: SearchHit[]; total: number }> {
-  const { data, error } = await db()
-    .rpc("spacego_search_spaces", {
-      p_lat: p.lat,
-      p_lng: p.lng,
-      p_radius_m: p.radiusM,
-      p_categories: p.categories?.length ? p.categories : null,
-      p_min_price: null,
-      p_max_price: p.maxPrice ?? null,
-      p_price_unit: p.priceUnit ?? null,
-      p_amenities: p.amenities?.length ? p.amenities : null,
-      p_min_capacity: p.minCapacity ?? null,
-      p_verified_only: p.verifiedOnly ?? false,
-      p_instant_only: p.instantOnly ?? false,
-      p_sort: p.sort ?? "distance",
-      p_limit: p.limit,
-      p_offset: 0,
-    })
-    .abortSignal(timeout());
+  const { data, error } = await withRetry(() =>
+    db()
+      .rpc("spacego_search_spaces", {
+        p_lat: p.lat,
+        p_lng: p.lng,
+        p_radius_m: p.radiusM,
+        p_categories: p.categories?.length ? p.categories : null,
+        p_min_price: null,
+        p_max_price: p.maxPrice ?? null,
+        p_price_unit: p.priceUnit ?? null,
+        p_amenities: p.amenities?.length ? p.amenities : null,
+        p_min_capacity: p.minCapacity ?? null,
+        p_verified_only: p.verifiedOnly ?? false,
+        p_instant_only: p.instantOnly ?? false,
+        p_sort: p.sort ?? "distance",
+        p_limit: p.limit,
+        p_offset: 0,
+      })
+      .abortSignal(timeout())
+  );
   if (error) throw new SpaceGoUnavailable("Search is unavailable right now. Try again in a moment.");
   const rows = (data ?? []) as { data: unknown; distance_m: number; total_count: number }[];
   const hits = rows
@@ -182,12 +185,9 @@ export async function searchSpaces(p: SearchParams): Promise<{ hits: SearchHit[]
 export async function getSpace(key: string): Promise<PublicSpace | null> {
   const k = key.trim();
   if (!SAFE_KEY.test(k)) return null;
-  const { data, error } = await db()
-    .from("spacego_public_spaces")
-    .select("id,data")
-    .or(`id.eq.${k},data->>slug.eq.${k}`)
-    .limit(1)
-    .abortSignal(timeout());
+  const { data, error } = await withRetry(() =>
+    db().from("spacego_public_spaces").select("id,data").or(`id.eq.${k},data->>slug.eq.${k}`).limit(1).abortSignal(timeout())
+  );
   if (error) throw new SpaceGoUnavailable("SpaceGo is unavailable right now. Try again in a moment.");
   if (!data || data.length === 0) return null;
   return toSpace((data[0] as { data: unknown }).data);
@@ -197,11 +197,13 @@ export async function reviewSummaries(ids: string[]): Promise<Map<string, { coun
   const out = new Map<string, { count: number; average: number }>();
   const safe = ids.filter((id) => SAFE_KEY.test(id));
   if (safe.length === 0) return out;
-  const { data, error } = await db()
-    .from("spacego_public_review_summary")
-    .select("space_id,review_count,average_rating")
-    .in("space_id", safe)
-    .abortSignal(timeout());
+  const { data, error } = await withRetry(() =>
+    db()
+      .from("spacego_public_review_summary")
+      .select("space_id,review_count,average_rating")
+      .in("space_id", safe)
+      .abortSignal(timeout())
+  );
   if (error || !data) return out;
   for (const row of data as { space_id: string; review_count: number; average_rating: number }[]) {
     out.set(row.space_id, { count: Number(row.review_count) || 0, average: Number(row.average_rating) || 0 });
@@ -215,13 +217,15 @@ export async function reviewSummaries(ids: string[]): Promise<Map<string, { coun
  */
 export async function busySlots(spaceId: string, from: Date, to: Date): Promise<{ start: Date; end: Date }[] | null> {
   if (!SAFE_KEY.test(spaceId)) return null;
-  const { data, error } = await db()
-    .rpc("spacego_space_busy_slots", {
-      p_space_id: spaceId,
-      p_from: from.toISOString(),
-      p_to: to.toISOString(),
-    })
-    .abortSignal(timeout());
+  const { data, error } = await withRetry(() =>
+    db()
+      .rpc("spacego_space_busy_slots", {
+        p_space_id: spaceId,
+        p_from: from.toISOString(),
+        p_to: to.toISOString(),
+      })
+      .abortSignal(timeout())
+  );
   if (error || !Array.isArray(data)) return null;
   return (data as { start_at: string; end_at: string }[])
     .map((r) => ({ start: new Date(r.start_at), end: new Date(r.end_at) }))
