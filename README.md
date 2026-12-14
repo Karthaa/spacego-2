@@ -15,7 +15,7 @@
   ·
   <a href="https://spacego.kartha.workers.dev/ai">Book with AI</a>
   ·
-  <a href="https://spacego.kartha.workers.dev/activation">List your space</a>
+  <a href="https://spacego.kartha.workers.dev/owner/spaces/new">List your space</a>
   ·
   <a href="https://spacego.kartha.workers.dev/fees">Fees</a>
   ·
