@@ -12,7 +12,8 @@ export default async function OwnerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await requireRole("owner", "/owner");
+  // Admins may use the host pages too, to add and manage SpaceGo's own spaces.
+  const profile = await requireRole(["owner", "admin"], "/owner");
 
   return <OwnerShell profile={profile}>{children}</OwnerShell>;
 }
